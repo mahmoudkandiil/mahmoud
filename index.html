@@ -2,8 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mahmoud POS v2.4</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mahmoud POS" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23059669'/%3E%3Ctext x='64' y='82' font-family='Arial,sans-serif' font-size='64' font-weight='900' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23059669'/%3E%3Ctext x='64' y='82' font-family='Arial,sans-serif' font-size='64' font-weight='900' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
+  <title>Mahmoud POS v2.5</title>
 
   <!-- Dynamic @page print rule updated right before window.print() -->
   <style id="dynamic-page-style">
@@ -1051,6 +1058,164 @@
     }
     .barcode-roll-label.has-frame { border: 0.3mm solid #000 !important; }
 
+
+    /* =========================================================================
+       v2.5 MOBILE ENHANCEMENTS: BOTTOM NAV BAR, TOUCH UX & CAMERA SCANNER
+       ========================================================================= */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 38;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .mbn-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      min-height: 48px;
+      transition: all 0.14s ease;
+    }
+    .mbn-btn svg { width: 21px; height: 21px; flex-shrink: 0; }
+    .mbn-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .mbn-btn.active {
+      color: var(--emerald-700);
+      background: var(--emerald-50);
+    }
+    .mbn-btn.mbn-pos-cta {
+      color: var(--emerald-700);
+    }
+    .mbn-btn.mbn-pos-cta.active {
+      background: linear-gradient(135deg, var(--emerald-600), #0d9488);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
+    }
+
+    .btn-cam-scan {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--indigo-200);
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      min-height: 38px;
+      transition: all 0.14s ease;
+    }
+    .btn-cam-scan:hover { background: var(--indigo-600); color: #fff; }
+
+    /* Camera Scanner Modal Stage */
+    .cam-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 320px;
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cam-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cam-reticle {
+      position: absolute;
+      inset: 18% 12%;
+      border: 2px solid rgba(16, 185, 129, 0.9);
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.38);
+      pointer-events: none;
+    }
+    .cam-laser {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 50%;
+      height: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      animation: camLaserSweep 1.8s ease-in-out infinite;
+    }
+    @keyframes camLaserSweep {
+      0%, 100% { top: 22%; opacity: 0.7; }
+      50% { top: 78%; opacity: 1; }
+    }
+    .cam-flash-ok {
+      position: absolute;
+      inset: 0;
+      background: rgba(16, 185, 129, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .cam-flash-ok.flash { opacity: 1; }
+    .cam-status-bar {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      background: var(--surface-alt);
+      color: var(--slate-800);
+      border: 1px solid var(--border);
+    }
+    .cam-status-bar.ok { background: var(--emerald-50); color: var(--emerald-800); border-color: var(--emerald-200); }
+    .cam-status-bar.err { background: var(--rose-50); color: var(--rose-700); border-color: var(--rose-200); }
+
+    @media (max-width: 1023px) {
+      .mobile-bottom-nav { display: grid; }
+      .main-wrap { padding: 12px 10px calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
+      .topbar-inner { padding: 8px 10px; gap: 8px; }
+      .brand-title { font-size: 14.5px; }
+      .user-pill { display: none !important; }
+      .sync-pill { padding: 6px 9px; font-size: 11px; }
+      .lang-btn, .lock-btn { padding: 6px 9px; font-size: 11.5px; }
+      .sticky-card { position: static; }
+      .dash-hero { padding: 15px 14px; }
+      .dash-hero h2 { font-size: 16.5px; }
+      .quick-action-btn { flex: 1 1 calc(50% - 8px); justify-content: center; padding: 10px 10px; }
+      .product-picker-grid { grid-template-columns: repeat(2, 1fr); max-height: 240px; }
+      .product-tile { padding: 10px 8px; min-height: 82px; }
+      .qty-btn { width: 34px; height: 34px; font-size: 16px; }
+      .qty-input { width: 54px; height: 34px; }
+      .price-input { width: 84px; height: 34px; }
+      .btn { min-height: 38px; }
+      .btn-sm { min-height: 32px; }
+      .input, .select { min-height: 40px; font-size: 14px; }
+      .card-header { padding: 12px 14px; }
+      .card-body { padding: 12px 14px; }
+      .modal-backdrop { padding: 8px; align-items: flex-end; }
+      .modal { max-height: 92vh; border-radius: 18px 18px 12px 12px; }
+      .kpi-value { font-size: 17px; }
+    }
+
     @media print {
       html, body {
         margin: 0 !important; padding: 0 !important;
@@ -1058,7 +1223,7 @@
         background: #fff !important; color: #000 !important;
         -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
       }
-      #app-root, #login-overlay, #setup-wizard-overlay, #modal-backdrop, #toast-stack, .sidebar, .sidebar-overlay { display: none !important; }
+      #app-root, #login-overlay, #setup-wizard-overlay, #modal-backdrop, #toast-stack, .sidebar, .sidebar-overlay, .mobile-bottom-nav { display: none !important; }
       #print-output { display: block !important; width: 100% !important; max-width: 100% !important; overflow: visible !important; }
       .sheet-a4 {
         width: 100% !important;
@@ -1091,7 +1256,7 @@
       <div class="wizard-head">
         <div class="wizard-head-top">
           <div>
-            <h2 class="wizard-title" data-i18n="wizMainTitle">مرحباً بك في Mahmoud POS v2.4</h2>
+            <h2 class="wizard-title" data-i18n="wizMainTitle">مرحباً بك في Mahmoud POS v2.5</h2>
             <p class="wizard-sub" data-i18n="wizMainSub">أكمل خطوات الإعداد السريع لتجهيز نقطة البيع الخاصة بك</p>
           </div>
           <button type="button" class="lang-btn" style="padding:5px 10px; font-size:12px;" onclick="toggleLanguage()">
@@ -1317,7 +1482,7 @@
         </div>
         <div class="sidebar-brand-text">
           <div class="sidebar-brand-title" id="sidebar-store-title">Mahmoud POS</div>
-          <div class="sidebar-brand-sub"><span>Mahmoud POS</span><span class="version-badge" style="margin:0; padding:1px 6px; font-size:10px;">v2.4</span></div>
+          <div class="sidebar-brand-sub"><span>Mahmoud POS</span><span class="version-badge" style="margin:0; padding:1px 6px; font-size:10px;">v2.5</span></div>
         </div>
       </div>
 
@@ -1450,7 +1615,7 @@
           <div class="brand">
             <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Menu">☰</button>
             <div>
-              <h1 class="brand-title"><span id="nav-store-title">Mahmoud POS</span><span class="version-badge">v2.4</span></h1>
+              <h1 class="brand-title"><span id="nav-store-title">Mahmoud POS</span><span class="version-badge">v2.5</span></h1>
               <p class="brand-sub" id="topbar-page-subtitle" data-i18n="tabDashboard">الصفحة الرئيسية</p>
             </div>
           </div>
@@ -1704,7 +1869,7 @@
                 </button>
               </div>
               <div class="card-body">
-                <input type="text" id="inv-prod-search" class="input" oninput="renderPicker('invoice')" onkeydown="handleBarcodeEnter(event, 'invoice')" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو امسح الباركود / SKU ثم Enter..." />
+                <div class="input-group"><input type="text" id="inv-prod-search" class="input" oninput="renderPicker('invoice')" onkeydown="handleBarcodeEnter(event, 'invoice')" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو امسح الباركود / SKU ثم Enter..." /><button type="button" class="btn-cam-scan" onclick="openCameraScanner('invoice')" title="Camera Scan">📷 <span data-i18n="scanCamBtn">كاميرا</span></button></div>
                 <div id="inv-cat-pills" class="cat-pills-bar"></div>
                 <div id="inv-picker-grid" class="product-picker-grid"></div>
               </div>
@@ -1945,7 +2110,7 @@
                 <button type="button" class="btn btn-secondary btn-sm" onclick="addManualRow('quote')"><span>+</span> <span data-i18n="addManualItem">إضافة بند يدوي</span></button>
               </div>
               <div class="card-body">
-                <input type="text" id="qt-prod-search" class="input" oninput="renderPicker('quote')" onkeydown="handleBarcodeEnter(event, 'quote')" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو الباركود / SKU..." />
+                <div class="input-group"><input type="text" id="qt-prod-search" class="input" oninput="renderPicker('quote')" onkeydown="handleBarcodeEnter(event, 'quote')" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو الباركود / SKU..." /><button type="button" class="btn-cam-scan" onclick="openCameraScanner('quote')" title="Camera Scan">📷 <span data-i18n="scanCamBtn">كاميرا</span></button></div>
                 <div id="qt-cat-pills" class="cat-pills-bar"></div>
                 <div id="qt-picker-grid" class="product-picker-grid"></div>
               </div>
@@ -2185,7 +2350,7 @@
                 <h2 class="card-title" data-i18n="purPickProdTitle">إضافة منتجات لفاتورة المشتريات</h2>
               </div>
               <div class="card-body">
-                <input type="text" id="pur-prod-search" class="input" oninput="renderPurchasePicker()" onkeydown="handlePurchaseBarcodeEnter(event)" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو امسح الباركود..." />
+                <div class="input-group"><input type="text" id="pur-prod-search" class="input" oninput="renderPurchasePicker()" onkeydown="handlePurchaseBarcodeEnter(event)" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو امسح الباركود..." /><button type="button" class="btn-cam-scan" onclick="openCameraScanner('purchase')" title="Camera Scan">📷 <span data-i18n="scanCamBtn">كاميرا</span></button></div>
                 <div id="pur-picker-grid" class="product-picker-grid"></div>
               </div>
             </div>
@@ -2289,7 +2454,7 @@
             <div class="form-grid form-grid-2">
               <div class="field">
                 <label data-i18n="stScanLbl">امسح الباركود لزيادة العدّ الفعلي (+1) ثم Enter</label>
-                <input type="text" id="st-barcode-input" class="input input-mono" onkeydown="handleStocktakeScan(event)" data-i18n-placeholder="stScanPh" placeholder="امسح الباركود هنا..." />
+                <div class="input-group"><input type="text" id="st-barcode-input" class="input input-mono" onkeydown="handleStocktakeScan(event)" data-i18n-placeholder="stScanPh" placeholder="امسح الباركود هنا..." /><button type="button" class="btn-cam-scan" onclick="openCameraScanner('stocktake')" title="Camera Scan">📷 <span data-i18n="scanCamBtn">كاميرا</span></button></div>
               </div>
               <div class="field">
                 <label data-i18n="stSearchLbl">تصفية جدول الجرد</label>
@@ -3112,6 +3277,31 @@
     </div>
   </div>
 
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (v2.5) -->
+  <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="mbn-btn active" data-mbn-tab="dashboard" onclick="switchTab('dashboard')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span data-i18n="mbnHome">الرئيسية</span>
+    </button>
+    <button type="button" class="mbn-btn mbn-pos-cta" data-mbn-tab="invoices" onclick="switchTab('invoices')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+      <span data-i18n="mbnPos">نقطة البيع</span>
+    </button>
+    <button type="button" class="mbn-btn" data-mbn-tab="products" onclick="switchTab('products')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      <span data-i18n="mbnProducts">المنتجات</span>
+    </button>
+    <button type="button" class="mbn-btn" id="mbn-btn-reports" data-mbn-tab="reports" onclick="switchTab('reports')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <span data-i18n="mbnReports">التقارير</span>
+    </button>
+    <button type="button" class="mbn-btn" onclick="toggleMobileSidebar()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      <span data-i18n="mbnMore">المزيد</span>
+    </button>
+  </nav>
+
   <!-- =========================================================================
        MODALS LAYER
        ========================================================================= -->
@@ -3143,7 +3333,7 @@
         <div class="form-grid form-grid-2">
           <div class="field"><label data-i18n="nameArCol">الاسم (عربي) *</label><input type="text" id="pm-name-ar" class="input" /></div>
           <div class="field"><label data-i18n="nameEnCol">الاسم (إنجليزي)</label><input type="text" id="pm-name-en" class="input" /></div>
-          <div class="field"><label data-i18n="skuCol">SKU / باركود</label><input type="text" id="pm-sku" class="input input-mono" /></div>
+          <div class="field"><label data-i18n="skuCol">SKU / باركود</label><div class="input-group"><input type="text" id="pm-sku" class="input input-mono" /><button type="button" class="btn-cam-scan" style="padding:0 10px;" onclick="openCameraScanner('product_sku')" title="Scan SKU">📷</button></div></div>
           <div class="field"><label data-i18n="categoryCol">التصنيف</label><input type="text" id="pm-category" list="cat-datalist" class="input" data-i18n-placeholder="categoryPh" placeholder="مثال: إلكترونيات / مشروبات" /><datalist id="cat-datalist"></datalist></div>
           <div class="field">
             <label data-i18n="unitCol">الوحدة</label>
@@ -3629,6 +3819,37 @@
       </div>
     </div>
 
+
+    <!-- Camera Barcode Scanner Modal (v2.5 Mobile) -->
+    <div id="modal-camera-scanner" class="modal" style="max-width:460px;">
+      <div class="modal-header modal-header-dark">
+        <strong data-i18n="camModalTitle">📷 مسح الباركود بالكاميرا</strong>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" id="cam-torch-btn" class="btn btn-secondary btn-sm" style="display:none;" onclick="toggleCameraTorch()">🔦</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeCameraScanner()">✕</button>
+        </div>
+      </div>
+      <div class="modal-body stack" style="gap:10px;">
+        <div class="cam-stage">
+          <video id="cam-video" playsinline autoplay muted></video>
+          <div class="cam-reticle"><div class="cam-laser"></div></div>
+          <div id="cam-flash" class="cam-flash-ok"></div>
+        </div>
+        <div id="cam-status" class="cam-status-bar" data-i18n="camStarting">جاري تشغيل الكاميرا...</div>
+        <label class="switch-row" style="padding:8px 10px;">
+          <span class="switch-label" style="font-size:12px;" data-i18n="camContinuousLbl">مسح متواصل (إبقاء الكاميرا مفتوحة لأكثر من منتج)</span>
+          <input type="checkbox" id="cam-continuous" checked />
+        </label>
+        <div class="input-group">
+          <input type="text" id="cam-manual-code" class="input input-mono" data-i18n-placeholder="camManualPh" placeholder="أو اكتب رقم الباركود يدوياً..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitManualCamCode();}" />
+          <button type="button" class="btn btn-primary btn-sm" onclick="submitManualCamCode()" data-i18n="addBtn">+ إضافة</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-full" onclick="closeCameraScanner()" data-i18n="camCloseBtn">إغلاق الكاميرا</button>
+      </div>
+    </div>
+
     <!-- Reset PIN Modal -->
     <div id="modal-reset-pin" class="modal" style="max-width:400px;">
       <div class="modal-header">
@@ -3927,7 +4148,7 @@
         appSub: 'متوافق مع الفوترة الإلكترونية السعودية (ZATCA المرحلة الأولى)',
         tabInvoices: 'نقطة البيع والمبيعات',
         tabDashboard: 'الصفحة الرئيسية',
-        wizMainTitle: 'مرحباً بك في Mahmoud POS v2.4',
+        wizMainTitle: 'مرحباً بك في Mahmoud POS v2.5',
         wizMainSub: 'أكمل خطوات الإعداد السريع لتجهيز نقطة البيع الخاصة بك',
         wizStep1Lbl: 'بيانات المحل والنشاط',
         wizStep2Lbl: 'الطباعة والمدير',
@@ -3963,6 +4184,23 @@
         tabExpenses: 'المصروفات اليومية',
         unitCol: 'الوحدة',
         tabPurchases: 'المشتريات والموردون',
+        mbnHome: 'الرئيسية',
+        mbnPos: 'نقطة البيع',
+        mbnProducts: 'المنتجات',
+        mbnReports: 'التقارير',
+        mbnMore: 'المزيد',
+        scanCamBtn: 'كاميرا',
+        camModalTitle: '📷 مسح الباركود بالكاميرا',
+        camStarting: 'جاري تشغيل الكاميرا...',
+        camPointHint: 'وجّه الكاميرا نحو الباركود بمسافة واضحة',
+        camContinuousLbl: 'مسح متواصل (إبقاء الكاميرا مفتوحة لأكثر من منتج)',
+        camManualPh: 'أو اكتب رقم الباركود يدوياً...',
+        camCloseBtn: 'إغلاق الكاميرا',
+        camScannedOk: 'تم المسح بنجاح:',
+        camHttpsErr: 'يتطلب تشغيل الكاميرا فتح البرنامج عبر رابط HTTPS (مثل GitHub Pages) والموافقة على إذن الكاميرا.',
+        camNoDecoderErr: 'متصفحك لا يدعم قراءة الباركود تلقائياً بدون إنترنت؛ اتصل بالإنترنت أو استخدم متصفح Chrome على أندرويد.',
+        camSkuCaptured: 'تم التقاط الباركود ووضعه في خانة SKU',
+
         tabStocktake: 'جرد المخزون',
         categoryCol: 'التصنيف',
         categoryPh: 'مثال: إلكترونيات / مشروبات',
@@ -4539,7 +4777,7 @@
         appSub: 'Compliant with Saudi ZATCA Phase 1 E-Invoicing (TLV QR + VAT)',
         tabInvoices: 'POS & Sales',
         tabDashboard: 'Dashboard',
-        wizMainTitle: 'Welcome to Mahmoud POS v2.4',
+        wizMainTitle: 'Welcome to Mahmoud POS v2.5',
         wizMainSub: 'Complete the quick setup steps to configure your store & database',
         wizStep1Lbl: 'Store & Business',
         wizStep2Lbl: 'Printer & Admin',
@@ -4575,6 +4813,23 @@
         tabExpenses: 'Daily Expenses',
         unitCol: 'Unit',
         tabPurchases: 'Purchases & Suppliers',
+        mbnHome: 'Home',
+        mbnPos: 'POS',
+        mbnProducts: 'Products',
+        mbnReports: 'Reports',
+        mbnMore: 'More',
+        scanCamBtn: 'Scan',
+        camModalTitle: '📷 Camera Barcode Scanner',
+        camStarting: 'Starting camera...',
+        camPointHint: 'Point the rear camera steadily at a barcode',
+        camContinuousLbl: 'Continuous scan (keep camera open for multiple items)',
+        camManualPh: 'Or type barcode manually...',
+        camCloseBtn: 'Close Camera',
+        camScannedOk: 'Scanned:',
+        camHttpsErr: 'Camera access requires opening the app over HTTPS (e.g. GitHub Pages) and allowing camera permission.',
+        camNoDecoderErr: 'Native barcode detector unavailable offline. Connect to internet or use Chrome on Android.',
+        camSkuCaptured: 'Barcode captured into SKU field',
+
         tabStocktake: 'Stocktake',
         categoryCol: 'Category',
         categoryPh: 'e.g. Electronics / Drinks',
@@ -5845,6 +6100,9 @@ function jsonOut(obj) {
       const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
       if (panel) panel.classList.add('active');
       if (btn) btn.classList.add('active');
+      document.querySelectorAll('.mbn-btn[data-mbn-tab]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-mbn-tab') === tab);
+      });
 
       const subEl = document.getElementById('topbar-page-subtitle');
       if (subEl && TAB_TITLE_KEYS[tab]) subEl.textContent = t(TAB_TITLE_KEYS[tab]);
@@ -5931,7 +6189,7 @@ function jsonOut(obj) {
       }, 3000);
     }
 
-    const ALL_MODAL_IDS = ['modal-product', 'modal-preview', 'modal-confirm', 'modal-reset', 'modal-user', 'modal-reset-pin', 'modal-return', 'modal-customer', 'modal-expense', 'modal-receipt', 'modal-barcode', 'modal-supplier', 'modal-batch-barcode'];
+    const ALL_MODAL_IDS = ['modal-product', 'modal-preview', 'modal-confirm', 'modal-reset', 'modal-user', 'modal-reset-pin', 'modal-return', 'modal-customer', 'modal-expense', 'modal-receipt', 'modal-barcode', 'modal-supplier', 'modal-batch-barcode', 'modal-camera-scanner'];
 
     function openModal(id) {
       document.getElementById('modal-backdrop').classList.add('open');
@@ -5942,6 +6200,7 @@ function jsonOut(obj) {
     }
 
     function closeModals() {
+      stopCameraStream();
       document.getElementById('modal-backdrop').classList.remove('open');
       ALL_MODAL_IDS.forEach(m => {
         const el = document.getElementById(m);
@@ -6818,6 +7077,7 @@ function jsonOut(obj) {
       const qaExp = document.getElementById('qa-btn-expense'); if (qaExp) qaExp.style.display = hasPerm('canManageExpenses') ? 'inline-flex' : 'none';
       document.getElementById('tab-btn-closing').style.display = hasPerm('canViewReports') ? 'flex' : 'none';
       document.getElementById('tab-btn-reports').style.display = hasPerm('canViewReports') ? 'flex' : 'none';
+      const mbnRep = document.getElementById('mbn-btn-reports'); if (mbnRep) mbnRep.style.display = hasPerm('canViewReports') ? 'flex' : 'none';
       document.getElementById('tab-btn-users').style.display = isAdmin() ? 'flex' : 'none';
       document.getElementById('tab-btn-settings').style.display = hasPerm('canAccessSettings') ? 'flex' : 'none';
       const qaRet = document.getElementById('qa-btn-returns');
@@ -8889,7 +9149,7 @@ function jsonOut(obj) {
           <div class="t-row" style="font-size:11px; margin-top:4px;"><span>المتبقي بعد الدفعة / Balance:</span><strong>${Number(r.remainingAfter || 0).toFixed(2)} ${curr}</strong></div>
           ${r.notes ? `<div class="t-hr-dash"></div><div style="font-size:10px;"><strong>ملاحظات:</strong> ${escapeHtml(r.notes)}</div>` : ''}
           <div class="t-hr-dash"></div>
-          <div class="t-center" style="font-size:9.5px;">Mahmoud POS v2.4</div>
+          <div class="t-center" style="font-size:9.5px;">Mahmoud POS v2.5</div>
         </div>`;
     }
 
@@ -8924,7 +9184,7 @@ function jsonOut(obj) {
             <div style="text-align:center; width:200px; border-top:1px solid #94a3b8; padding-top:8px;">توقيع المستلم / Receiver<br/><strong>${escapeHtml(r.cashierName || '-')}</strong></div>
             <div style="text-align:center; width:200px; border-top:1px solid #94a3b8; padding-top:8px;">توقيع العميل / Customer</div>
           </div>
-          <div class="a4-footer">Mahmoud POS v2.4 — Receipt Voucher</div>
+          <div class="a4-footer">Mahmoud POS v2.5 — Receipt Voucher</div>
         </div>`;
     }
 
@@ -10368,6 +10628,232 @@ function jsonOut(obj) {
         </div>`;
     }
 
+
+    /* =========================================================================
+       14L. v2.5 MOBILE CAMERA BARCODE SCANNER (Native BarcodeDetector + ZXing Fallback)
+       ========================================================================= */
+    let _camTarget = 'invoice';
+    let _camStream = null;
+    let _camLoopId = null;
+    let _camDetector = null;
+    let _camZxingReader = null;
+    let _camTorchOn = false;
+    let _camLastCode = '';
+    let _camLastTime = 0;
+
+    function setCamStatus(msg, kind = '') {
+      const el = document.getElementById('cam-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'cam-status-bar' + (kind ? ' ' + kind : '');
+    }
+
+    function stopCameraStream() {
+      if (_camLoopId) { cancelAnimationFrame(_camLoopId); _camLoopId = null; }
+      if (_camZxingReader) {
+        try { _camZxingReader.reset(); } catch (_) {}
+        _camZxingReader = null;
+      }
+      if (_camStream) {
+        try { _camStream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+        _camStream = null;
+      }
+      const vid = document.getElementById('cam-video');
+      if (vid) vid.srcObject = null;
+      _camTorchOn = false;
+      const tBtn = document.getElementById('cam-torch-btn');
+      if (tBtn) tBtn.style.display = 'none';
+    }
+
+    function closeCameraScanner() {
+      stopCameraStream();
+      if (_camTarget === 'product_sku') {
+        openModal('modal-product');
+      } else {
+        closeModals();
+      }
+    }
+
+    async function toggleCameraTorch() {
+      if (!_camStream) return;
+      const track = _camStream.getVideoTracks()[0];
+      if (!track) return;
+      try {
+        _camTorchOn = !_camTorchOn;
+        await track.applyConstraints({ advanced: [{ torch: _camTorchOn }] });
+      } catch (_) {}
+    }
+
+    function flashCamSuccess() {
+      const fl = document.getElementById('cam-flash');
+      if (!fl) return;
+      fl.classList.add('flash');
+      setTimeout(() => fl.classList.remove('flash'), 220);
+    }
+
+    function handleScannedBarcodeValue(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+      const now = Date.now();
+      if (code === _camLastCode && (now - _camLastTime) < 1500) return;
+      _camLastCode = code;
+      _camLastTime = now;
+
+      if (navigator.vibrate) { try { navigator.vibrate(70); } catch (_) {} }
+      flashCamSuccess();
+
+      if (_camTarget === 'product_sku') {
+        const skuInp = document.getElementById('pm-sku');
+        if (skuInp) skuInp.value = code;
+        playPosSound('ok');
+        showToast(`${t('camSkuCaptured')}: ${code}`, 'success');
+        closeCameraScanner();
+        return;
+      }
+
+      const q = code.toLowerCase();
+      if (_camTarget === 'stocktake') {
+        const prod = appData.products.find(p => !p.stockParentId && (p.sku || '').toLowerCase() === q);
+        if (prod) {
+          stocktakeCounts[prod.id] = round2(Number(stocktakeCounts[prod.id] || 0) + 1);
+          playPosSound('ok');
+          renderStocktakeTable();
+          setCamStatus(`${t('camScannedOk')} ${prod.nameAr || prod.nameEn} (${stocktakeCounts[prod.id]})`, 'ok');
+        } else {
+          playPosSound('error');
+          setCamStatus(`${t('msgBarcodeNotFound')} (${code})`, 'err');
+        }
+      } else if (_camTarget === 'purchase') {
+        const prod = appData.products.find(p => !p.stockParentId && (p.sku || '').toLowerCase() === q);
+        if (prod) {
+          addProductToPurchase(prod.id);
+          playPosSound('ok');
+          setCamStatus(`${t('camScannedOk')} ${prod.nameAr || prod.nameEn}`, 'ok');
+        } else {
+          playPosSound('error');
+          setCamStatus(`${t('msgBarcodeNotFound')} (${code})`, 'err');
+        }
+      } else {
+        const prod = appData.products.find(p => (p.sku || '').toLowerCase() === q);
+        if (prod) {
+          addProductToCart(_camTarget, prod.id);
+          playPosSound('ok');
+          setCamStatus(`${t('camScannedOk')} ${prod.nameAr || prod.nameEn}`, 'ok');
+        } else {
+          playPosSound('error');
+          setCamStatus(`${t('msgBarcodeNotFound')} (${code})`, 'err');
+        }
+      }
+
+      const cont = document.getElementById('cam-continuous')?.checked;
+      if (!cont) closeCameraScanner();
+    }
+
+    function submitManualCamCode() {
+      const inp = document.getElementById('cam-manual-code');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      _camLastCode = '';
+      handleScannedBarcodeValue(val);
+      inp.value = '';
+    }
+
+    function loadZxingFallbackScript() {
+      return new Promise((resolve, reject) => {
+        if (window.ZXing && window.ZXing.BrowserMultiFormatReader) { resolve(); return; }
+        const existing = document.getElementById('zxing-fallback-script');
+        if (existing) {
+          existing.addEventListener('load', () => resolve());
+          existing.addEventListener('error', () => reject(new Error('load_failed')));
+          return;
+        }
+        const sc = document.createElement('script');
+        sc.id = 'zxing-fallback-script';
+        sc.src = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+        sc.async = true;
+        sc.onload = () => resolve();
+        sc.onerror = () => reject(new Error('load_failed'));
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function openCameraScanner(target) {
+      _camTarget = target || 'invoice';
+      _camLastCode = '';
+      _camLastTime = 0;
+      const contChk = document.getElementById('cam-continuous');
+      if (contChk) contChk.checked = (_camTarget !== 'product_sku');
+      const manInp = document.getElementById('cam-manual-code');
+      if (manInp) manInp.value = '';
+      setCamStatus(t('camStarting'));
+      openModal('modal-camera-scanner');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setCamStatus(t('camHttpsErr'), 'err');
+        return;
+      }
+
+      try {
+        if ('BarcodeDetector' in window) {
+          if (!_camDetector) {
+            _camDetector = new window.BarcodeDetector({
+              formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'itf', 'qr_code']
+            });
+          }
+          _camStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          const vid = document.getElementById('cam-video');
+          vid.srcObject = _camStream;
+          await vid.play();
+
+          // Check torch capability
+          try {
+            const track = _camStream.getVideoTracks()[0];
+            const caps = track.getCapabilities ? track.getCapabilities() : {};
+            if (caps.torch) document.getElementById('cam-torch-btn').style.display = 'inline-flex';
+          } catch (_) {}
+
+          setCamStatus(t('camPointHint'));
+          const scanLoop = async () => {
+            if (!_camStream) return;
+            try {
+              if (vid.readyState >= 2) {
+                const barcodes = await _camDetector.detect(vid);
+                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                  handleScannedBarcodeValue(barcodes[0].rawValue);
+                }
+              }
+            } catch (_) {}
+            if (_camStream) _camLoopId = requestAnimationFrame(scanLoop);
+          };
+          _camLoopId = requestAnimationFrame(scanLoop);
+        } else {
+          // iOS Safari / Firefox fallback via ZXing (when online over HTTPS)
+          try {
+            await loadZxingFallbackScript();
+            const vid = document.getElementById('cam-video');
+            _camZxingReader = new window.ZXing.BrowserMultiFormatReader();
+            setCamStatus(t('camPointHint'));
+            _camZxingReader.decodeFromConstraints(
+              { video: { facingMode: { ideal: 'environment' } } },
+              vid,
+              (result) => {
+                if (result && result.getText) handleScannedBarcodeValue(result.getText());
+              }
+            );
+          } catch (_) {
+            setCamStatus(t('camNoDecoderErr'), 'err');
+          }
+        }
+      } catch (err) {
+        console.error('Camera error:', err);
+        setCamStatus(t('camHttpsErr'), 'err');
+      }
+    }
+
     /* =========================================================================
        15. DUAL PRINT ENGINE (A4 & 80mm THERMAL + OFFLINE ZATCA QR)
        ========================================================================= */
@@ -10699,7 +11185,7 @@ function jsonOut(obj) {
           </div>
           ${c.notes ? `<div class="t-hr-dash"></div><div style="font-size:10px;"><strong>ملاحظات:</strong> ${escapeHtml(c.notes)}</div>` : ''}
           <div class="t-hr-dash"></div>
-          <div class="t-center" style="font-size:9.5px;">Mahmoud POS v2.4</div>
+          <div class="t-center" style="font-size:9.5px;">Mahmoud POS v2.5</div>
         </div>`;
     }
 
@@ -10775,7 +11261,7 @@ function jsonOut(obj) {
             <tbody>${payRows}</tbody>
           </table>
 
-          <div class="a4-footer">Mahmoud POS v2.4 — End-of-Day Z-Report</div>
+          <div class="a4-footer">Mahmoud POS v2.5 — End-of-Day Z-Report</div>
         </div>`;
     }
 
@@ -10849,7 +11335,7 @@ function jsonOut(obj) {
             <tbody>${prodRows}</tbody>
           </table>
 
-          <div class="a4-footer">Mahmoud POS v2.4 — Management & VAT Report</div>
+          <div class="a4-footer">Mahmoud POS v2.5 — Management & VAT Report</div>
         </div>`;
     }
 
