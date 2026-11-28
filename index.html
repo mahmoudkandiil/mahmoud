@@ -1175,7 +1175,7 @@
       <div class="wizard-head">
         <div class="wizard-head-top">
           <div>
-            <h2 class="wizard-title" data-i18n="wizMainTitle">مرحباً بك في Mahmoud POS V3.0 – Professional Edition</h2>
+            <h2 class="wizard-title" data-i18n="wizMainTitle">مرحباً بك في Mahmoud POS V3.2 – Desktop Final Edition</h2>
             <p class="wizard-sub" data-i18n="wizMainSub">أكمل خطوات الإعداد السريع لتجهيز نقطة البيع الخاصة بك</p>
           </div>
           <button type="button" class="lang-btn" style="padding:5px 10px; font-size:12px;" onclick="toggleLanguage()">
@@ -4423,12 +4423,13 @@
     /* =========================================================================
        1. I18N BILINGUAL DICTIONARY (Arabic Default + English Toggle)
        ========================================================================= */
+    const APP_VERSION = '3.2';
     const I18N = {
       ar: {
         appSub: 'متوافق مع الفوترة الإلكترونية السعودية (ZATCA المرحلة الأولى)',
         tabInvoices: 'نقطة البيع والمبيعات',
         tabDashboard: 'الصفحة الرئيسية',
-        wizMainTitle: 'مرحباً بك في Mahmoud POS V3.0 – Professional Edition',
+        wizMainTitle: `مرحباً بك في Mahmoud POS V${APP_VERSION} – Desktop Final Edition`,
         wizMainSub: 'أكمل خطوات الإعداد السريع لتجهيز نقطة البيع الخاصة بك',
         wizStep1Lbl: 'بيانات المحل والنشاط',
         wizStep2Lbl: 'الطباعة والمدير',
@@ -5160,7 +5161,7 @@
         appSub: 'Compliant with Saudi ZATCA Phase 1 E-Invoicing (TLV QR + VAT)',
         tabInvoices: 'POS & Sales',
         tabDashboard: 'Dashboard',
-        wizMainTitle: 'Welcome to Mahmoud POS V3.0 – Professional Edition',
+        wizMainTitle: `Welcome to Mahmoud POS V${APP_VERSION} – Desktop Final Edition`,
         wizMainSub: 'Complete the quick setup steps to configure your store & database',
         wizStep1Lbl: 'Store & Business',
         wizStep2Lbl: 'Printer & Admin',
@@ -5893,7 +5894,6 @@
     /* =========================================================================
        2. GLOBAL STATE, STORAGE KEYS & DEFAULTS
        ========================================================================= */
-    const APP_VERSION = '3.2.0';
     const APP_BUILD_DATE = '2026-11-28';
     const SCHEMA_VERSION = 3;
     const STORAGE_DATA_KEY = 'saudi_pos_data_v1';
@@ -6192,7 +6192,7 @@ function jsonOut(obj) {
       expenses: [],
       receipts: [],
       heldInvoices: [],
-      schemaVersion: '3.0.0',
+      schemaVersion: APP_VERSION,
       suppliers: [],
       purchases: [],
       purchaseReturns: [],
@@ -6324,7 +6324,7 @@ function jsonOut(obj) {
       // Automatic safety snapshot before migrating V2.5 -> V3.0
       try {
         if (rawJsonStr) localStorage.setItem(STORAGE_PRE_V3_BACKUP_KEY, rawJsonStr);
-      } catch (_) {}
+      } catch (e) { console.warn('savePreV3Backup failed:', e); }
 
       const beforeCounts = {
         products: Array.isArray(parsedObj?.products) ? parsedObj.products.length : 0,
@@ -6391,7 +6391,7 @@ function jsonOut(obj) {
           const needsMigration = Number(parsed?.version || 1) < SCHEMA_VERSION || parsed?.schemaVersion !== APP_VERSION;
           appData = needsMigration ? migrateDataV2ToV3(savedData, parsed) : normalizeLoadedData(parsed);
           if (needsMigration) {
-            try { localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(appData)); } catch (_) {}
+            try { localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(appData)); } catch (e) { console.warn('saveMigratedData failed:', e); }
           }
         } else {
           appData = normalizeLoadedData({
@@ -6410,7 +6410,7 @@ function jsonOut(obj) {
             showToast(lang === 'ar' ? 'تم استعادة البيانات من نسخة الأمان التلقائية' : 'Recovered from automatic pre-migration safety backup', 'info');
             return;
           }
-        } catch (_) {}
+        } catch (e) { console.warn('recoverPreV3Backup failed:', e); }
         appData = normalizeLoadedData({
           settings: { ...DEFAULT_SETTINGS },
           users: [makeDefaultAdminUser()],
@@ -6467,7 +6467,7 @@ function jsonOut(obj) {
           autoPullOnStart: Boolean(driveCfg.autoPullOnStart),
           lastSyncAt: driveCfg.lastSyncAt
         }));
-      } catch (_) {}
+      } catch (e) { console.warn('saveDriveCfgStorage failed:', e); }
     }
 
     function isDriveConfigured() {
@@ -6540,7 +6540,7 @@ function jsonOut(obj) {
           const d = new Date(displayTs);
           if (timeEl) timeEl.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
           if (lastRow) lastRow.textContent = `${t('lastSyncPrefix')} ${formatReadableDateTime(displayTs)}`;
-        } catch (_) {}
+        } catch (e) { console.warn('formatSyncTimestamp failed:', e); }
       } else {
         if (timeEl) timeEl.textContent = '';
         if (lastRow) lastRow.textContent = displayTs ? `${t('lastSyncPrefix')} ${formatReadableDateTime(displayTs)}` : '';
@@ -6638,7 +6638,7 @@ function jsonOut(obj) {
               }
               return false;
             }
-          } catch (_) {}
+          } catch (e) { console.warn('driveConflictPing failed:', e); }
         }
 
         const res = await callAppsScript('save', appData);
@@ -6683,7 +6683,7 @@ function jsonOut(obj) {
 
         const applyRemote = () => {
           const prevStr = JSON.stringify(appData);
-          try { localStorage.setItem(STORAGE_PRE_V3_BACKUP_KEY, prevStr); } catch (_) {}
+          try { localStorage.setItem(STORAGE_PRE_V3_BACKUP_KEY, prevStr); } catch (e) { console.warn('savePrePullBackup failed:', e); }
           appData = migrateDataV2ToV3(JSON.stringify(remotePayload), remotePayload);
           if (res.updatedAt) appData.updatedAt = res.updatedAt;
           if (!saveLocalData(false)) return;
@@ -6733,8 +6733,8 @@ function jsonOut(obj) {
             await pullFromDrive(true);
           }
         }
-      } catch (_) {
-        // Silent fail when offline
+      } catch (e) {
+        console.warn('autoPullFromDriveOnStartup failed:', e);
       } finally {
         setGlobalLoading(false);
       }
@@ -6805,7 +6805,7 @@ function jsonOut(obj) {
         taxableAmount = round2(grandTotal / (1 + rate));
         vatAmount = round2(grandTotal - taxableAmount);
         subtotalBeforeVat = round2(rawSum / (1 + rate));
-        discountAmount = round2(rawDiscount);
+        discountAmount = round2(Math.max(0, subtotalBeforeVat - taxableAmount));
       } else {
         subtotalBeforeVat = round2(rawSum);
         discountAmount = round2(rawDiscount);
@@ -6876,7 +6876,7 @@ function jsonOut(obj) {
 
     function toggleLanguage() {
       lang = lang === 'ar' ? 'en' : 'ar';
-      try { localStorage.setItem(STORAGE_LANG_KEY, lang); } catch (_) {}
+      try { localStorage.setItem(STORAGE_LANG_KEY, lang); } catch (e) { console.warn('saveLanguage failed:', e); }
       applyLanguage();
     }
 
@@ -8103,7 +8103,7 @@ function jsonOut(obj) {
     }
 
     function dismissLoginHint() {
-      try { localStorage.setItem(STORAGE_HINT_DISMISSED_KEY, '1'); } catch (_) {}
+      try { localStorage.setItem(STORAGE_HINT_DISMISSED_KEY, '1'); } catch (e) { console.warn('dismissLoginHint failed:', e); }
       document.getElementById('login-default-hint').style.display = 'none';
     }
 
@@ -8143,7 +8143,7 @@ function jsonOut(obj) {
       }
 
       currentUser = found;
-      try { sessionStorage.setItem(STORAGE_SESSION_USER_KEY, found.id); } catch (_) {}
+      try { sessionStorage.setItem(STORAGE_SESSION_USER_KEY, found.id); } catch (e) { console.warn('saveSessionUser failed:', e); }
       logAudit('auth', 'security', found.username, `Signed in (${getRoleLabel(found.role)})`);
       saveLocalData(false);
       hideLoginOverlay();
@@ -8157,14 +8157,14 @@ function jsonOut(obj) {
         saveLocalData(false);
       }
       currentUser = null;
-      try { sessionStorage.removeItem(STORAGE_SESSION_USER_KEY); } catch (_) {}
+      try { sessionStorage.removeItem(STORAGE_SESSION_USER_KEY); } catch (e) { console.warn('clearSessionUser failed:', e); }
       applyRolePermissions();
       showLoginOverlay();
     }
 
     function initAuthOnStartup() {
       let savedUid = null;
-      try { savedUid = sessionStorage.getItem(STORAGE_SESSION_USER_KEY); } catch (_) {}
+      try { savedUid = sessionStorage.getItem(STORAGE_SESSION_USER_KEY); } catch (e) { console.warn('readSessionUser failed:', e); }
       if (savedUid) {
         const u = appData.users.find(x => x.id === savedUid && x.active);
         if (u) {
@@ -8178,7 +8178,7 @@ function jsonOut(obj) {
       if (appData.settings.requireLogin === false) {
         currentUser = appData.users.find(u => u.role === 'admin' && u.active) || appData.users.find(u => u.active) || appData.users[0];
         if (currentUser) {
-          try { sessionStorage.setItem(STORAGE_SESSION_USER_KEY, currentUser.id); } catch (_) {}
+          try { sessionStorage.setItem(STORAGE_SESSION_USER_KEY, currentUser.id); } catch (e) { console.warn('saveAutoLoginSession failed:', e); }
         }
         hideLoginOverlay();
         applyRolePermissions();
@@ -8954,10 +8954,13 @@ function jsonOut(obj) {
       const origRawSum = (orig.items || []).reduce((s, it) => s + Number(it.qty || 0) * Number(it.unitPrice || 0), 0);
       const retRawSum = retItems.reduce((s, it) => s + it.qty * it.unitPrice, 0);
       const ratio = origRawSum > 0 ? Math.min(1, retRawSum / origRawSum) : 0;
-      const origDisc = Number(orig.totals?.discountAmount || 0);
+      const origMode = orig.priceMode || 'exclusive';
+      const origDisc = origMode === 'inclusive'
+        ? Math.max(0, round2(origRawSum - Number(orig.totals?.grandTotal || 0)))
+        : Number(orig.totals?.discountAmount || 0);
       const propDisc = round2(origDisc * ratio);
 
-      const totals = computeTotals(retItems, propDisc, 'fixed', orig.priceMode || 'exclusive', orig.totals?.vatRate ?? appData.settings.vatRate);
+      const totals = computeTotals(retItems, propDisc, 'fixed', origMode, orig.totals?.vatRate ?? appData.settings.vatRate);
       document.getElementById('rm-sum-taxable').textContent = fmtMoney(totals.taxableAmount);
       document.getElementById('rm-sum-vat').textContent = fmtMoney(totals.vatAmount);
       document.getElementById('rm-sum-grand').textContent = fmtMoney(totals.grandTotal);
@@ -9464,8 +9467,8 @@ function jsonOut(obj) {
 
       invs.forEach(inv => {
         const vatFactor = inv.priceMode === 'inclusive' ? (1 + (Number(inv.totals?.vatRate ?? appData.settings.vatRate) || 0) / 100) : 1;
-        const rawTotal = (inv.items || []).reduce((s, it) => s + Number(it.qty || 0) * Number(it.unitPrice || 0), 0) || 1;
-        const discRatio = Math.max(0, 1 - (Number(inv.totals?.discountAmount || 0) / rawTotal));
+        const subExcl = Number(inv.totals?.subtotalBeforeVat || 0);
+        const discRatio = subExcl > 0 ? Math.max(0, Math.min(1, Number(inv.totals?.taxableAmount || 0) / subExcl)) : 1;
 
         (inv.items || []).forEach(it => {
           const key = it.productId || (it.nameAr || it.nameEn || 'Item');
@@ -9486,11 +9489,13 @@ function jsonOut(obj) {
 
       rets.forEach(ret => {
         const vatFactor = ret.priceMode === 'inclusive' ? (1 + (Number(ret.totals?.vatRate ?? appData.settings.vatRate) || 0) / 100) : 1;
+        const retSubExcl = Number(ret.totals?.subtotalBeforeVat || 0);
+        const retDiscRatio = retSubExcl > 0 ? Math.max(0, Math.min(1, Number(ret.totals?.taxableAmount || 0) / retSubExcl)) : 1;
         (ret.items || []).forEach(it => {
           const key = it.productId || (it.nameAr || it.nameEn || 'Item');
           const meta = getProdMeta(it);
           const qty = Number(it.qty || 0);
-          const netExcl = round2((qty * Number(it.unitPrice || 0)) / vatFactor);
+          const netExcl = round2(((qty * Number(it.unitPrice || 0)) * retDiscRatio) / vatFactor);
           const cogs = round2(qty * meta.cost);
           if (!prodMap[key]) prodMap[key] = { id: it.productId || null, name: (lang === 'ar' ? (it.nameAr || it.nameEn) : (it.nameEn || it.nameAr)) || key, soldQty: 0, retQty: 0, netRev: 0, cogs: 0 };
           prodMap[key].retQty += qty;
@@ -10584,7 +10589,7 @@ function jsonOut(obj) {
           <div class="t-row" style="font-size:11px; margin-top:4px;"><span>المتبقي بعد الدفعة / Balance:</span><strong>${Number(r.remainingAfter || 0).toFixed(2)} ${curr}</strong></div>
           ${r.notes ? `<div class="t-hr-dash"></div><div style="font-size:10px;"><strong>ملاحظات:</strong> ${escapeHtml(r.notes)}</div>` : ''}
           <div class="t-hr-dash"></div>
-          <div class="t-center" style="font-size:9.5px;">Mahmoud POS V3.0 – Professional Edition</div>
+          <div class="t-center" style="font-size:9.5px;">Mahmoud POS V${APP_VERSION} – Desktop Final Edition</div>
         </div>`;
     }
 
@@ -10619,7 +10624,7 @@ function jsonOut(obj) {
             <div style="text-align:center; width:200px; border-top:1px solid #94a3b8; padding-top:8px;">توقيع المستلم / Receiver<br/><strong>${escapeHtml(r.cashierName || '-')}</strong></div>
             <div style="text-align:center; width:200px; border-top:1px solid #94a3b8; padding-top:8px;">توقيع العميل / Customer</div>
           </div>
-          <div class="a4-footer">Mahmoud POS V3.0 – Professional Edition — Receipt Voucher</div>
+          <div class="a4-footer">Mahmoud POS V${APP_VERSION} – Desktop Final Edition — Receipt Voucher</div>
         </div>`;
     }
 
@@ -11147,7 +11152,7 @@ function jsonOut(obj) {
         adminUser.username = adminUname;
         if (newPin) setUserHashedPin(adminUser, newPin);
         currentUser = adminUser;
-        try { sessionStorage.setItem(STORAGE_SESSION_USER_KEY, adminUser.id); } catch (_) {}
+        try { sessionStorage.setItem(STORAGE_SESSION_USER_KEY, adminUser.id); } catch (e) { console.warn('saveWizardSessionUser failed:', e); }
       }
 
       if (wizDbMode === 'cloud') {
@@ -11161,7 +11166,7 @@ function jsonOut(obj) {
         saveDriveCfgStorage();
       }
 
-      logAudit('security', 'create', 'Setup Wizard', `Completed V3.0 setup (${wizDbMode})`);
+      logAudit('security', 'create', 'Setup Wizard', `Completed V${APP_VERSION} setup (${wizDbMode})`);
       saveLocalData(wizDbMode === 'cloud');
       document.getElementById('setup-wizard-overlay').classList.remove('open');
       hideLoginOverlay();
@@ -11367,7 +11372,7 @@ function jsonOut(obj) {
           osc.start(now);
           osc.stop(now + 0.23);
         }
-      } catch (_) {}
+      } catch (e) { console.warn('playPosSound failed:', e); }
     }
 
     /* --- 2. Global Keyboard Shortcuts (F2, F4, F9, Esc) --- */
@@ -12281,7 +12286,7 @@ function jsonOut(obj) {
        ========================================================================= */
     function initTheme() {
       let theme = 'light';
-      try { theme = localStorage.getItem(STORAGE_THEME_KEY) || 'light'; } catch (_) {}
+      try { theme = localStorage.getItem(STORAGE_THEME_KEY) || 'light'; } catch (e) { console.warn('readTheme failed:', e); }
       document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
       const btn = document.getElementById('theme-btn');
       if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
@@ -12291,7 +12296,7 @@ function jsonOut(obj) {
       const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
       const next = cur === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
-      try { localStorage.setItem(STORAGE_THEME_KEY, next); } catch (_) {}
+      try { localStorage.setItem(STORAGE_THEME_KEY, next); } catch (e) { console.warn('saveTheme failed:', e); }
       const btn = document.getElementById('theme-btn');
       if (btn) btn.textContent = next === 'dark' ? '☀️' : '🌙';
     }
@@ -12975,7 +12980,7 @@ function jsonOut(obj) {
           </div>
           ${c.notes ? `<div class="t-hr-dash"></div><div style="font-size:10px;"><strong>ملاحظات:</strong> ${escapeHtml(c.notes)}</div>` : ''}
           <div class="t-hr-dash"></div>
-          <div class="t-center" style="font-size:9.5px;">Mahmoud POS V3.0 – Professional Edition</div>
+          <div class="t-center" style="font-size:9.5px;">Mahmoud POS V${APP_VERSION} – Desktop Final Edition</div>
         </div>`;
     }
 
@@ -13051,7 +13056,7 @@ function jsonOut(obj) {
             <tbody>${payRows}</tbody>
           </table>
 
-          <div class="a4-footer">Mahmoud POS V3.0 – Professional Edition — End-of-Day Z-Report</div>
+          <div class="a4-footer">Mahmoud POS V${APP_VERSION} – Desktop Final Edition — End-of-Day Z-Report</div>
         </div>`;
     }
 
@@ -13125,7 +13130,7 @@ function jsonOut(obj) {
             <tbody>${prodRows}</tbody>
           </table>
 
-          <div class="a4-footer">Mahmoud POS V3.0 – Professional Edition — Management & VAT Report</div>
+          <div class="a4-footer">Mahmoud POS V${APP_VERSION} – Desktop Final Edition — Management & VAT Report</div>
         </div>`;
     }
 
@@ -13140,6 +13145,8 @@ function jsonOut(obj) {
        ========================================================================= */
     window.addEventListener('DOMContentLoaded', () => {
       try {
+        document.title = `Mahmoud POS V${APP_VERSION} – Desktop Final Edition`;
+        document.querySelectorAll('.version-badge').forEach(el => { el.textContent = `V${APP_VERSION} Desktop`; });
         const gasBlock = document.getElementById('gas-code-block');
         if (gasBlock) gasBlock.textContent = GAS_REFERENCE_CODE;
         initTheme();
