@@ -2,15 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=1280" />
   <meta name="theme-color" content="#059669" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Mahmoud POS" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23059669'/%3E%3Ctext x='64' y='82' font-family='Arial,sans-serif' font-size='64' font-weight='900' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23059669'/%3E%3Ctext x='64' y='82' font-family='Arial,sans-serif' font-size='64' font-weight='900' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
-  <title>Mahmoud POS V3.1 – Professional Edition</title>
+  <title>Mahmoud POS V3.0 – Desktop Edition</title>
 
   <!-- Dynamic @page print rule updated right before window.print() -->
   <style id="dynamic-page-style">
@@ -220,13 +215,8 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    .pos-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
-    @media (min-width: 1024px) {
-      .pos-grid { grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr); }
-    }
-
-    .two-col-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
-    @media (min-width: 960px) { .two-col-grid { grid-template-columns: 1fr 1fr; } }
+    .pos-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(330px, 1fr); gap: 18px; align-items: start; }
+    .two-col-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
 
     .stack { display: flex; flex-direction: column; gap: 16px; }
     .card {
@@ -288,8 +278,8 @@
     .badge-rose { background: var(--rose-50); color: var(--rose-700); border: 1px solid var(--rose-200); }
 
     .product-picker-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 8px; max-height: 195px; overflow-y: auto; padding: 2px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 9px; max-height: 290px; overflow-y: auto; padding: 2px; margin-top: 10px;
     }
     .product-tile {
       text-align: start; padding: 10px; border-radius: 11px;
@@ -553,6 +543,7 @@
       display: flex;
       min-height: 100vh;
       width: 100%;
+      min-width: 1120px;
     }
 
     .sidebar {
@@ -645,41 +636,7 @@
       flex-direction: column;
     }
 
-    .mobile-menu-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--slate-900);
-      font-size: 18px;
-      font-weight: 800;
-    }
 
-    .sidebar-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 35;
-    }
-    .sidebar-overlay.open { display: block; }
-
-    @media (max-width: 1023px) {
-      .mobile-menu-btn { display: inline-flex; }
-      .sidebar {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        inset-inline-start: 0;
-        transform: translateX(100%);
-      }
-      html[dir="ltr"] .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0) !important; }
-    }
 
     /* Dashboard Hero & Quick Actions */
     .dash-hero {
@@ -1060,164 +1017,6 @@
 
 
     /* =========================================================================
-       v2.5 MOBILE ENHANCEMENTS: BOTTOM NAV BAR, TOUCH UX & CAMERA SCANNER
-       ========================================================================= */
-    .mobile-bottom-nav {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 38;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-    }
-    .mbn-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 6px 4px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 10.5px;
-      font-weight: 700;
-      min-height: 48px;
-      transition: all 0.14s ease;
-    }
-    .mbn-btn svg { width: 21px; height: 21px; flex-shrink: 0; }
-    .mbn-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .mbn-btn.active {
-      color: var(--emerald-700);
-      background: var(--emerald-50);
-    }
-    .mbn-btn.mbn-pos-cta {
-      color: var(--emerald-700);
-    }
-    .mbn-btn.mbn-pos-cta.active {
-      background: linear-gradient(135deg, var(--emerald-600), #0d9488);
-      color: #fff;
-      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.3);
-    }
-
-    .btn-cam-scan {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 0 13px;
-      border-radius: 10px;
-      border: 1px solid var(--indigo-200);
-      background: var(--indigo-50);
-      color: var(--indigo-700);
-      font-size: 13px;
-      font-weight: 800;
-      flex-shrink: 0;
-      min-height: 38px;
-      transition: all 0.14s ease;
-    }
-    .btn-cam-scan:hover { background: var(--indigo-600); color: #fff; }
-
-    /* Camera Scanner Modal Stage */
-    .cam-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      max-height: 320px;
-      background: #0f172a;
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .cam-stage video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .cam-reticle {
-      position: absolute;
-      inset: 18% 12%;
-      border: 2px solid rgba(16, 185, 129, 0.9);
-      border-radius: 12px;
-      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.38);
-      pointer-events: none;
-    }
-    .cam-laser {
-      position: absolute;
-      left: 6%;
-      right: 6%;
-      top: 50%;
-      height: 2px;
-      background: #ef4444;
-      box-shadow: 0 0 8px #ef4444;
-      animation: camLaserSweep 1.8s ease-in-out infinite;
-    }
-    @keyframes camLaserSweep {
-      0%, 100% { top: 22%; opacity: 0.7; }
-      50% { top: 78%; opacity: 1; }
-    }
-    .cam-flash-ok {
-      position: absolute;
-      inset: 0;
-      background: rgba(16, 185, 129, 0.35);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-    .cam-flash-ok.flash { opacity: 1; }
-    .cam-status-bar {
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
-      background: var(--surface-alt);
-      color: var(--slate-800);
-      border: 1px solid var(--border);
-    }
-    .cam-status-bar.ok { background: var(--emerald-50); color: var(--emerald-800); border-color: var(--emerald-200); }
-    .cam-status-bar.err { background: var(--rose-50); color: var(--rose-700); border-color: var(--rose-200); }
-
-    @media (max-width: 1023px) {
-      .mobile-bottom-nav { display: grid; }
-      .main-wrap { padding: 12px 10px calc(86px + env(safe-area-inset-bottom, 0px)) !important; }
-      .topbar-inner { padding: 8px 10px; gap: 8px; }
-      .brand-title { font-size: 14.5px; }
-      .user-pill { display: none !important; }
-      .sync-pill { padding: 6px 9px; font-size: 11px; }
-      .lang-btn, .lock-btn { padding: 6px 9px; font-size: 11.5px; }
-      .sticky-card { position: static; }
-      .dash-hero { padding: 15px 14px; }
-      .dash-hero h2 { font-size: 16.5px; }
-      .quick-action-btn { flex: 1 1 calc(50% - 8px); justify-content: center; padding: 10px 10px; }
-      .product-picker-grid { grid-template-columns: repeat(2, 1fr); max-height: 240px; }
-      .product-tile { padding: 10px 8px; min-height: 82px; }
-      .qty-btn { width: 34px; height: 34px; font-size: 16px; }
-      .qty-input { width: 54px; height: 34px; }
-      .price-input { width: 84px; height: 34px; }
-      .btn { min-height: 38px; }
-      .btn-sm { min-height: 32px; }
-      .input, .select { min-height: 40px; font-size: 14px; }
-      .card-header { padding: 12px 14px; }
-      .card-body { padding: 12px 14px; }
-      .modal-backdrop { padding: 8px; align-items: flex-end; }
-      .modal { max-height: 92vh; border-radius: 18px 18px 12px 12px; }
-      .kpi-value { font-size: 17px; }
-    }
-
-
-    /* =========================================================================
        v3.0 PROFESSIONAL EDITION: DARK THEME, CHARTS, AUDIT LOG & LOADING BAR
        ========================================================================= */
     :root[data-theme="dark"] {
@@ -1250,7 +1049,6 @@
       --slate-900: #f8fafc;
     }
     :root[data-theme="dark"] .topbar { background: rgba(17, 24, 39, 0.96); }
-    :root[data-theme="dark"] .mobile-bottom-nav { background: rgba(17, 24, 39, 0.97); }
     :root[data-theme="dark"] .input, :root[data-theme="dark"] .select, :root[data-theme="dark"] .textarea,
     :root[data-theme="dark"] .qty-input, :root[data-theme="dark"] .price-input, :root[data-theme="dark"] .cart-unit-select {
       background: #0f172a; color: #f1f5f9; border-color: #334155;
@@ -1328,326 +1126,6 @@
     .audit-badge-delete { background: var(--rose-50); color: var(--rose-700); border: 1px solid var(--rose-200); }
     .audit-badge-security { background: var(--amber-50); color: var(--amber-700); border: 1px solid var(--amber-200); }
 
-
-    /* =========================================================================
-       v3.1 MOBILE PRO UI: ZERO OVERFLOW, APP-STYLE POS & MODERN PRODUCT CARDS
-       ========================================================================= */
-    .pos-grid > *, .two-col-grid > *, .stack > *, .card, .card-body, .input-group, .input-group .input {
-      min-width: 0;
-    }
-
-    .mobile-only { display: none; }
-    .pos-mobile-tabs {
-      display: none;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      background: var(--surface);
-      padding: 6px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 12px;
-      position: sticky;
-      top: 56px;
-      z-index: 25;
-    }
-    .pmt-btn {
-      display: flex; align-items: center; justify-content: center; gap: 5px;
-      padding: 9px 6px; border: none; border-radius: 10px;
-      background: transparent; color: var(--text-muted);
-      font-size: 12.5px; font-weight: 800; transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-    .pmt-btn.active {
-      background: linear-gradient(135deg, var(--emerald-600), #0d9488);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
-    }
-    .pmt-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.1); color: inherit; font-size: 11px; font-weight: 800;
-    }
-    .pmt-btn.active .pmt-badge { background: rgba(255, 255, 255, 0.26); color: #fff; }
-
-    .pos-floating-bar {
-      display: none;
-      position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-      z-index: 36;
-      background: linear-gradient(135deg, #065f46 0%, #059669 100%);
-      color: #fff;
-      border-radius: 14px;
-      padding: 10px 14px;
-      box-shadow: 0 10px 26px rgba(5, 150, 105, 0.38);
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-    .pos-floating-bar.show-bar { display: flex; }
-
-    .pos-cust-summary-bar {
-      display: none;
-      width: 100%;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text);
-      text-align: start;
-      margin-bottom: 10px;
-    }
-
-    .product-tile {
-      position: relative;
-      transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-      min-width: 0;
-      width: 100%;
-      overflow: hidden;
-    }
-    .product-tile:active { transform: scale(0.97); }
-    .product-tile.in-cart {
-      border-color: var(--emerald-600);
-      background: var(--emerald-50);
-      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.16);
-    }
-    .tile-qty-badge {
-      position: absolute;
-      top: 6px;
-      inset-inline-end: 6px;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 6px;
-      border-radius: 999px;
-      background: var(--emerald-600);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
-    }
-    .tile-name {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      line-height: 1.3;
-    }
-
-    .product-picker-grid.view-list {
-      grid-template-columns: minmax(0, 1fr) !important;
-      gap: 7px;
-    }
-    .product-picker-grid.view-list .product-tile {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 58px;
-      padding: 8px 10px;
-      gap: 10px;
-    }
-    .product-picker-grid.view-list .tile-top-row { flex: 1; min-width: 0; }
-    .product-picker-grid.view-list .tile-footer {
-      flex-direction: column;
-      align-items: flex-end;
-      flex-shrink: 0;
-      gap: 3px;
-      border-top: none !important;
-      padding-top: 0 !important;
-      width: auto !important;
-    }
-
-    .view-toggle-pills {
-      display: inline-flex;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 2px;
-      gap: 2px;
-      flex-shrink: 0;
-    }
-    .view-toggle-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 4px 9px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .view-toggle-btn.active {
-      background: var(--emerald-600);
-      color: #fff;
-    }
-
-    .mobile-cart-list { display: none; flex-direction: column; gap: 10px; padding: 10px 12px 12px; }
-    .m-cart-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      box-shadow: var(--shadow-sm);
-    }
-    .m-cart-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-    .m-cart-controls {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      padding-top: 8px; border-top: 1px dashed var(--border);
-    }
-
-    .mobile-products-grid {
-      display: none;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
-      padding: 12px;
-    }
-    .mobile-products-grid.compact-mode { gap: 7px; }
-    .m-prod-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: var(--shadow-sm);
-      min-width: 0;
-    }
-    .m-prod-head { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
-    .m-prod-thumb {
-      width: 50px; height: 50px; border-radius: 11px;
-      border: 1px solid var(--border); background: var(--surface-alt);
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden; flex-shrink: 0; font-size: 22px;
-    }
-    .m-prod-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .m-prod-meta { flex: 1; min-width: 0; }
-    .m-prod-title { font-size: 14px; font-weight: 800; color: var(--slate-900); line-height: 1.3; word-break: break-word; }
-    .m-prod-sub { font-size: 11.5px; color: var(--text-light); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .m-prod-tags { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
-    .m-prod-stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
-      gap: 6px;
-      padding: 8px;
-      border-radius: 10px;
-      background: var(--surface-alt);
-    }
-    .m-prod-stat-cell { text-align: center; }
-    .m-prod-stat-lbl { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
-    .m-prod-stat-val { font-size: 13px; font-weight: 800; color: var(--slate-900); margin-top: 1px; }
-    .m-prod-actions {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
-      gap: 5px;
-    }
-    .m-prod-actions .btn { padding: 7px 4px; font-size: 11.5px; min-height: 34px; }
-
-    .mobile-products-grid.compact-mode .m-prod-card { padding: 10px; gap: 7px; }
-    .mobile-products-grid.compact-mode .m-prod-thumb { width: 40px; height: 40px; font-size: 18px; }
-    .mobile-products-grid.compact-mode .m-prod-stats { padding: 5px 8px; }
-
-    .mobile-inv-hist-list { display: none; flex-direction: column; gap: 10px; padding: 12px; }
-    .m-inv-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
-      padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-sm);
-    }
-
-    .prod-tools-collapse { width: 100%; }
-    .prod-tools-summary {
-      font-size: 12px; font-weight: 700; color: var(--indigo-700);
-      cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 5px;
-      padding: 6px 10px; border-radius: 9px; background: var(--indigo-50); border: 1px solid var(--indigo-200);
-    }
-
-    @media (max-width: 1023px) {
-      .mobile-only { display: flex; }
-      .pos-mobile-tabs { display: grid; }
-      .pos-grid, .two-col-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 12px; }
-      .main-wrap { padding: 10px 10px calc(134px + env(safe-area-inset-bottom, 0px)) !important; }
-
-      #panel-invoices[data-mpos="catalog"] #inv-info-card,
-      #panel-invoices[data-mpos="catalog"] #inv-cust-summary-bar,
-      #panel-invoices[data-mpos="catalog"] #inv-cart-card,
-      #panel-invoices[data-mpos="catalog"] #inv-summary-card,
-      #panel-invoices[data-mpos="catalog"] #inv-history-card { display: none !important; }
-
-      #panel-invoices[data-mpos="cart"] #inv-picker-card,
-      #panel-invoices[data-mpos="cart"] #inv-history-card,
-      #panel-invoices[data-mpos="cart"] #pos-floating-bar { display: none !important; }
-
-      #panel-invoices[data-mpos="cart"] #inv-cust-summary-bar { display: flex; }
-      #panel-invoices[data-mpos="cart"] #inv-info-card.mob-collapsed { display: none !important; }
-
-      #panel-invoices[data-mpos="history"] .pos-grid,
-      #panel-invoices[data-mpos="history"] #held-invoices-banner,
-      #panel-invoices[data-mpos="history"] #pos-floating-bar { display: none !important; }
-
-      #panel-invoices .product-picker-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        max-height: none !important;
-        overflow-y: visible !important;
-        gap: 9px;
-      }
-      #panel-invoices .product-picker-grid:not(.view-list) .product-tile {
-        padding: 10px 9px;
-        min-height: 118px;
-        border-radius: 13px;
-        box-shadow: var(--shadow-sm);
-      }
-      #panel-invoices .product-picker-grid:not(.view-list) .tile-top-row {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 6px;
-      }
-      #panel-invoices .product-picker-grid:not(.view-list) .tile-thumb {
-        width: 44px;
-        height: 44px;
-        border-radius: 10px;
-        font-size: 20px;
-      }
-      #panel-invoices .product-picker-grid:not(.view-list) .tile-name { font-size: 12.5px; }
-      #panel-invoices .product-picker-grid:not(.view-list) .tile-price { font-size: 13px; }
-      #panel-invoices .product-picker-grid:not(.view-list) .tile-footer {
-        width: 100%;
-        padding-top: 6px;
-        border-top: 1px dashed var(--border);
-      }
-
-      #inv-cart-desktop-wrap { display: none !important; }
-      #inv-items-mobile { display: flex !important; }
-
-      #inv-history-desktop-wrap { display: none !important; }
-      #inv-history-mobile { display: flex !important; }
-
-      #products-desktop-wrap { display: none !important; }
-      #products-mobile-cards { display: grid !important; }
-      #prod-desktop-tools { display: none !important; }
-      #prod-mobile-header { display: block !important; }
-    }
-
-    :root[data-theme="dark"] .pos-mobile-tabs,
-    :root[data-theme="dark"] .pos-cust-summary-bar,
-    :root[data-theme="dark"] .m-prod-card,
-    :root[data-theme="dark"] .m-cart-card,
-    :root[data-theme="dark"] .m-inv-card {
-      background: #111827;
-      border-color: #334155;
-    }
-
     @media print {
       html, body {
         margin: 0 !important; padding: 0 !important;
@@ -1655,7 +1133,7 @@
         background: #fff !important; color: #000 !important;
         -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
       }
-      #app-root, #login-overlay, #setup-wizard-overlay, #modal-backdrop, #toast-stack, .sidebar, .sidebar-overlay, .mobile-bottom-nav, .pos-floating-bar { display: none !important; }
+      #app-root, #login-overlay, #setup-wizard-overlay, #modal-backdrop, #toast-stack, .sidebar { display: none !important; }
       #print-output { display: block !important; width: 100% !important; max-width: 100% !important; overflow: visible !important; }
       .sheet-a4 {
         width: 100% !important;
@@ -1903,8 +1381,6 @@
        MAIN APPLICATION SHELL
        ========================================================================= -->
   <div id="app-root" class="app-shell">
-    <div id="sidebar-overlay" class="sidebar-overlay" onclick="closeMobileSidebar()"></div>
-
     <!-- SIDEBAR NAVIGATION -->
     <aside id="app-sidebar" class="sidebar" aria-label="Main Navigation">
       <div class="sidebar-brand">
@@ -1915,7 +1391,7 @@
         </div>
         <div class="sidebar-brand-text">
           <div class="sidebar-brand-title" id="sidebar-store-title">Mahmoud POS</div>
-          <div class="sidebar-brand-sub"><span>Mahmoud POS</span><span class="version-badge" style="margin:0; padding:1px 6px; font-size:10px;">V3.1 PRO</span></div>
+          <div class="sidebar-brand-sub"><span>Mahmoud POS</span><span class="version-badge" style="margin:0; padding:1px 6px; font-size:10px;">V3.0 Desktop</span></div>
         </div>
       </div>
 
@@ -2046,9 +1522,8 @@
       <header class="topbar">
         <div class="topbar-inner" style="max-width:none;">
           <div class="brand">
-            <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Menu">☰</button>
             <div>
-              <h1 class="brand-title"><span id="nav-store-title">Mahmoud POS</span><span class="version-badge">V3.1 PRO</span></h1>
+              <h1 class="brand-title"><span id="nav-store-title">Mahmoud POS</span><span class="version-badge">V3.0 Desktop</span></h1>
               <p class="brand-sub" id="topbar-page-subtitle" data-i18n="tabDashboard">الصفحة الرئيسية</p>
             </div>
           </div>
@@ -2236,26 +1711,7 @@
       </section>
 
       <!-- TAB 1: SALES INVOICE -->
-      <section id="panel-invoices" class="tab-panel" data-mpos="catalog">
-        <!-- Mobile POS 3-View Switcher (v3.1) -->
-        <div class="pos-mobile-tabs" id="pos-mobile-tabs">
-          <button type="button" class="pmt-btn active" data-mpos-btn="catalog" onclick="setMobilePosView('catalog')">
-            <span>🛍️</span><span data-i18n="mposProductsTab">المنتجات</span>
-          </button>
-          <button type="button" class="pmt-btn" data-mpos-btn="cart" onclick="setMobilePosView('cart')">
-            <span>🛒</span><span data-i18n="mposCartTab">السلة</span>
-            <span id="mpos-cart-count-badge" class="pmt-badge">0</span>
-          </button>
-          <button type="button" class="pmt-btn" data-mpos-btn="history" onclick="setMobilePosView('history')">
-            <span>🧾</span><span data-i18n="mposHistoryTab">السجل</span>
-          </button>
-        </div>
-
-        <!-- Mobile Collapsible Customer & Invoice Summary Bar -->
-        <button type="button" id="inv-cust-summary-bar" class="pos-cust-summary-bar" onclick="toggleMobileInvInfo()">
-          <span id="inv-cust-summary-txt">🧾 INV-0001 • عميل نقدي • نقدي</span>
-          <span class="badge badge-indigo" data-i18n="mposEditInfoBtn">تعديل البيانات ▾</span>
-        </button>
+      <section id="panel-invoices" class="tab-panel">
         <!-- Held / Parked Invoices Banner (v1.7) -->
         <div id="held-invoices-banner" class="held-banner" style="display:none;">
           <div class="held-banner-head">
@@ -2271,7 +1727,7 @@
 
         <div class="pos-grid">
           <div class="stack">
-            <div class="card mob-collapsed" id="inv-info-card">
+            <div class="card">
               <div class="card-header">
                 <h2 class="card-title" data-i18n="invoiceInfo">بيانات الفاتورة والعميل</h2>
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2370,30 +1826,21 @@
               </div>
             </div>
 
-            <div class="card" id="inv-picker-card">
+            <div class="card">
               <div class="card-header">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <h2 class="card-title" data-i18n="quickAdd">المنتجات</h2>
-                  <span id="inv-picker-count" class="badge badge-slate">0</span>
-                </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                  <div class="view-toggle-pills">
-                    <button type="button" id="inv-view-grid-btn" class="view-toggle-btn active" onclick="setPosPickerView('grid')" title="Grid">⊞</button>
-                    <button type="button" id="inv-view-list-btn" class="view-toggle-btn" onclick="setPosPickerView('list')" title="List">☰</button>
-                  </div>
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="addManualRow('invoice'); setMobilePosView('cart');">
-                    <span>+</span> <span data-i18n="addManualItem">بند يدوي</span>
-                  </button>
-                </div>
+                <h2 class="card-title" data-i18n="quickAdd">إضافة سريعة من المنتجات</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="addManualRow('invoice')">
+                  <span>+</span> <span data-i18n="addManualItem">إضافة بند يدوي</span>
+                </button>
               </div>
               <div class="card-body">
-                <div class="input-group"><input type="text" id="inv-prod-search" class="input" oninput="renderPicker('invoice')" onkeydown="handleBarcodeEnter(event, 'invoice')" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو امسح الباركود / SKU ثم Enter..." /><button type="button" class="btn-cam-scan" onclick="openCameraScanner('invoice')" title="Camera Scan">📷 <span data-i18n="scanCamBtn">كاميرا</span></button></div>
+                <input type="text" id="inv-prod-search" class="input" oninput="renderPicker('invoice')" onkeydown="handleBarcodeEnter(event, 'invoice')" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو امسح الباركود / SKU ثم Enter..." />
                 <div id="inv-cat-pills" class="cat-pills-bar"></div>
                 <div id="inv-picker-grid" class="product-picker-grid"></div>
               </div>
             </div>
 
-            <div class="card" id="inv-cart-card">
+            <div class="card">
               <div class="card-header">
                 <h2 class="card-title" data-i18n="cartItems">أصناف الفاتورة</h2>
                 <div style="display:flex; align-items:center; gap:8px;">
@@ -2404,7 +1851,7 @@
                   </select>
                 </div>
               </div>
-              <div class="table-wrap" id="inv-cart-desktop-wrap">
+              <div class="table-wrap">
                 <table class="data-table">
                   <thead>
                     <tr>
@@ -2418,12 +1865,11 @@
                   <tbody id="inv-items-body"></tbody>
                 </table>
               </div>
-              <div id="inv-items-mobile" class="mobile-cart-list"></div>
               <div id="inv-items-empty" class="empty-state" data-i18n="emptyCart">لا توجد أصناف بعد. اضغط على منتج من الأعلى أو أضف بنداً يدوياً.</div>
             </div>
           </div>
 
-          <div class="card sticky-card" id="inv-summary-card">
+          <div class="card sticky-card">
             <div class="card-header">
               <h2 class="card-title" data-i18n="summaryTitle">ملخص الفاتورة والضريبة</h2>
             </div>
@@ -2505,7 +1951,7 @@
           </div>
         </div>
 
-        <div class="card" id="inv-history-card" style="margin-top:20px;">
+        <div class="card" style="margin-top:20px;">
           <div class="card-header">
             <h2 class="card-title" data-i18n="savedInvoicesTitle">سجل الفواتير المحفوظة</h2>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -2526,7 +1972,7 @@
               <input type="text" id="inv-history-search" class="input" style="width:210px;" oninput="renderInvoicesHistory()" data-i18n-placeholder="searchInvPh" placeholder="بحث برقم الفاتورة أو العميل..." />
             </div>
           </div>
-          <div class="table-wrap" id="inv-history-desktop-wrap">
+          <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
@@ -2543,20 +1989,7 @@
               <tbody id="inv-history-body"></tbody>
             </table>
           </div>
-          <div id="inv-history-mobile" class="mobile-inv-hist-list"></div>
           <div id="inv-history-empty" class="empty-state" data-i18n="noInvoices">لا توجد فواتير محفوظة بعد.</div>
-        </div>
-
-        <!-- Floating Mobile Cart Checkout Bar -->
-        <div id="pos-floating-bar" class="pos-floating-bar" onclick="setMobilePosView('cart')">
-          <div style="display:flex; align-items:center; gap:9px;">
-            <span id="pos-float-qty" style="background:rgba(255,255,255,0.22); padding:3px 9px; border-radius:999px; font-weight:800; font-size:12.5px;">0</span>
-            <div>
-              <div style="font-size:11px; opacity:0.9;" data-i18n="mposViewCartLbl">إجمالي السلة</div>
-              <div id="pos-float-total" style="font-size:15px; font-weight:800;">0.00</div>
-            </div>
-          </div>
-          <span style="background:#fff; color:#065f46; padding:7px 13px; border-radius:10px; font-size:12.5px; font-weight:800;" data-i18n="mposCheckoutNow">إتمام البيع ←</span>
         </div>
       </section>
 
@@ -2655,7 +2088,7 @@
                 <button type="button" class="btn btn-secondary btn-sm" onclick="addManualRow('quote')"><span>+</span> <span data-i18n="addManualItem">إضافة بند يدوي</span></button>
               </div>
               <div class="card-body">
-                <div class="input-group"><input type="text" id="qt-prod-search" class="input" oninput="renderPicker('quote')" onkeydown="handleBarcodeEnter(event, 'quote')" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو الباركود / SKU..." /><button type="button" class="btn-cam-scan" onclick="openCameraScanner('quote')" title="Camera Scan">📷 <span data-i18n="scanCamBtn">كاميرا</span></button></div>
+                <input type="text" id="qt-prod-search" class="input" oninput="renderPicker('quote')" onkeydown="handleBarcodeEnter(event, 'quote')" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو الباركود / SKU..." />
                 <div id="qt-cat-pills" class="cat-pills-bar"></div>
                 <div id="qt-picker-grid" class="product-picker-grid"></div>
               </div>
@@ -2752,52 +2185,20 @@
       <!-- TAB 3: PRODUCTS -->
       <section id="panel-products" class="tab-panel">
         <div class="card">
-          <div class="card-header" style="flex-direction:column; align-items:stretch; gap:10px;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <h2 class="card-title" data-i18n="productsCatalog">قائمة المنتجات</h2>
-                <span id="prod-showing-badge" class="badge badge-emerald">0</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <div class="view-toggle-pills mobile-only">
-                  <button type="button" id="prod-mview-card-btn" class="view-toggle-btn active" onclick="setMobileProductsDensity('cards')" title="Cards">⊞</button>
-                  <button type="button" id="prod-mview-compact-btn" class="view-toggle-btn" onclick="setMobileProductsDensity('compact')" title="Compact">☰</button>
-                </div>
-                <button type="button" id="btn-add-product" class="btn btn-primary btn-sm" style="padding:8px 14px;" onclick="openProductModal()"><span>+</span> <span data-i18n="addProduct">إضافة منتج</span></button>
-              </div>
+          <div class="card-header">
+            <h2 class="card-title" data-i18n="productsCatalog">قائمة المنتجات</h2>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input type="text" id="prod-table-search" class="input" style="width:210px;" oninput="renderProductsTable()" data-i18n-placeholder="searchProdPh" placeholder="ابحث بالاسم أو SKU..." />
+              <button type="button" class="btn btn-indigo btn-sm" onclick="openBatchBarcodeModal()" data-i18n="batchBarcodeBtn">🏷️ طباعة باركود جماعية</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportProductsCsv()" data-i18n="exportProdCsvBtn">تصدير Excel (CSV)</button>
+              <label id="btn-import-products" class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                <span data-i18n="importProdCsvBtn">استيراد CSV</span>
+                <input type="file" accept=".csv" style="display:none;" onchange="importProductsCsv(event)" />
+              </label>
+              <button type="button" id="btn-add-product" class="btn btn-primary" onclick="openProductModal()"><span>+</span> <span data-i18n="addProduct">إضافة منتج</span></button>
             </div>
-
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-              <div class="input-group" style="flex:1; min-width:200px;">
-                <input type="text" id="prod-table-search" class="input" oninput="renderProductsTable()" data-i18n-placeholder="searchProdPh" placeholder="ابحث بالاسم أو SKU أو التصنيف..." />
-                <button type="button" class="btn-cam-scan" onclick="openCameraScanner('products_search')" title="Scan SKU">📷</button>
-              </div>
-              <div id="prod-desktop-tools" style="display:flex; gap:7px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-indigo btn-sm" onclick="openBatchBarcodeModal()" data-i18n="batchBarcodeBtn">🏷️ طباعة باركود جماعية</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="exportProductsCsv()" data-i18n="exportProdCsvBtn">تصدير Excel (CSV)</button>
-                <label id="btn-import-products" class="btn btn-secondary btn-sm" style="cursor:pointer;">
-                  <span data-i18n="importProdCsvBtn">استيراد CSV</span>
-                  <input type="file" accept=".csv" style="display:none;" onchange="importProductsCsv(event)" />
-                </label>
-              </div>
-            </div>
-
-            <div id="prod-cat-pills" class="cat-pills-bar" style="margin-top:0;"></div>
-
-            <details id="prod-mobile-header" class="prod-tools-collapse" style="display:none;">
-              <summary class="prod-tools-summary" data-i18n="prodExtraToolsLbl">⚙️ أدوات إضافية (باركود جماعي / Excel) ▾</summary>
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px;">
-                <button type="button" class="btn btn-indigo btn-sm" style="grid-column:1 / -1;" onclick="openBatchBarcodeModal()" data-i18n="batchBarcodeBtn">🏷️ طباعة باركود جماعية</button>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="exportProductsCsv()" data-i18n="exportProdCsvBtn">تصدير Excel (CSV)</button>
-                <label id="btn-import-products-mob" class="btn btn-secondary btn-sm" style="cursor:pointer;">
-                  <span data-i18n="importProdCsvBtn">استيراد CSV</span>
-                  <input type="file" accept=".csv" style="display:none;" onchange="importProductsCsv(event)" />
-                </label>
-              </div>
-            </details>
           </div>
-
-          <div class="table-wrap" id="products-desktop-wrap">
+          <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
@@ -2814,8 +2215,6 @@
               <tbody id="products-table-body"></tbody>
             </table>
           </div>
-
-          <div id="products-mobile-cards" class="mobile-products-grid"></div>
           <div id="products-table-empty" class="empty-state" data-i18n="noProducts">لا توجد منتجات.</div>
         </div>
       </section>
@@ -2931,7 +2330,7 @@
                 <h2 class="card-title" data-i18n="purPickProdTitle">إضافة منتجات لفاتورة المشتريات</h2>
               </div>
               <div class="card-body">
-                <div class="input-group"><input type="text" id="pur-prod-search" class="input" oninput="renderPurchasePicker()" onkeydown="handlePurchaseBarcodeEnter(event)" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو امسح الباركود..." /><button type="button" class="btn-cam-scan" onclick="openCameraScanner('purchase')" title="Camera Scan">📷 <span data-i18n="scanCamBtn">كاميرا</span></button></div>
+                <input type="text" id="pur-prod-search" class="input" oninput="renderPurchasePicker()" onkeydown="handlePurchaseBarcodeEnter(event)" data-i18n-placeholder="searchProdPh" placeholder="ابحث باسم المنتج أو امسح الباركود..." />
                 <div id="pur-picker-grid" class="product-picker-grid"></div>
               </div>
             </div>
@@ -3084,7 +2483,7 @@
             <div class="form-grid form-grid-2">
               <div class="field">
                 <label data-i18n="stScanLbl">امسح الباركود لزيادة العدّ الفعلي (+1) ثم Enter</label>
-                <div class="input-group"><input type="text" id="st-barcode-input" class="input input-mono" onkeydown="handleStocktakeScan(event)" data-i18n-placeholder="stScanPh" placeholder="امسح الباركود هنا..." /><button type="button" class="btn-cam-scan" onclick="openCameraScanner('stocktake')" title="Camera Scan">📷 <span data-i18n="scanCamBtn">كاميرا</span></button></div>
+                <input type="text" id="st-barcode-input" class="input input-mono" onkeydown="handleStocktakeScan(event)" data-i18n-placeholder="stScanPh" placeholder="امسح الباركود هنا..." />
               </div>
               <div class="field">
                 <label data-i18n="stSearchLbl">تصفية جدول الجرد</label>
@@ -4049,30 +3448,6 @@
   </div>
 
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR (v2.5) -->
-  <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Mobile Navigation">
-    <button type="button" class="mbn-btn active" data-mbn-tab="dashboard" onclick="switchTab('dashboard')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-      <span data-i18n="mbnHome">الرئيسية</span>
-    </button>
-    <button type="button" class="mbn-btn mbn-pos-cta" data-mbn-tab="invoices" onclick="switchTab('invoices')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
-      <span data-i18n="mbnPos">نقطة البيع</span>
-    </button>
-    <button type="button" class="mbn-btn" data-mbn-tab="products" onclick="switchTab('products')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
-      <span data-i18n="mbnProducts">المنتجات</span>
-    </button>
-    <button type="button" class="mbn-btn" id="mbn-btn-reports" data-mbn-tab="reports" onclick="switchTab('reports')">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-      <span data-i18n="mbnReports">التقارير</span>
-    </button>
-    <button type="button" class="mbn-btn" onclick="toggleMobileSidebar()">
-      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-      <span data-i18n="mbnMore">المزيد</span>
-    </button>
-  </nav>
-
   <!-- =========================================================================
        MODALS LAYER
        ========================================================================= -->
@@ -4104,7 +3479,7 @@
         <div class="form-grid form-grid-2">
           <div class="field"><label data-i18n="nameArCol">الاسم (عربي) *</label><input type="text" id="pm-name-ar" class="input" /></div>
           <div class="field"><label data-i18n="nameEnCol">الاسم (إنجليزي)</label><input type="text" id="pm-name-en" class="input" /></div>
-          <div class="field"><label data-i18n="skuCol">SKU / باركود</label><div class="input-group"><input type="text" id="pm-sku" class="input input-mono" /><button type="button" class="btn-cam-scan" style="padding:0 10px;" onclick="openCameraScanner('product_sku')" title="Scan SKU">📷</button></div></div>
+          <div class="field"><label data-i18n="skuCol">SKU / باركود</label><input type="text" id="pm-sku" class="input input-mono" /></div>
           <div class="field"><label data-i18n="categoryCol">التصنيف</label><input type="text" id="pm-category" list="cat-datalist" class="input" data-i18n-placeholder="categoryPh" placeholder="مثال: إلكترونيات / مشروبات" /><datalist id="cat-datalist"></datalist></div>
           <div class="field">
             <label data-i18n="unitCol">الوحدة</label>
@@ -4610,37 +3985,6 @@
     </div>
 
 
-    <!-- Camera Barcode Scanner Modal (v2.5 Mobile) -->
-    <div id="modal-camera-scanner" class="modal" style="max-width:460px;">
-      <div class="modal-header modal-header-dark">
-        <strong data-i18n="camModalTitle">📷 مسح الباركود بالكاميرا</strong>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <button type="button" id="cam-torch-btn" class="btn btn-secondary btn-sm" style="display:none;" onclick="toggleCameraTorch()">🔦</button>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="closeCameraScanner()">✕</button>
-        </div>
-      </div>
-      <div class="modal-body stack" style="gap:10px;">
-        <div class="cam-stage">
-          <video id="cam-video" playsinline autoplay muted></video>
-          <div class="cam-reticle"><div class="cam-laser"></div></div>
-          <div id="cam-flash" class="cam-flash-ok"></div>
-        </div>
-        <div id="cam-status" class="cam-status-bar" data-i18n="camStarting">جاري تشغيل الكاميرا...</div>
-        <label class="switch-row" style="padding:8px 10px;">
-          <span class="switch-label" style="font-size:12px;" data-i18n="camContinuousLbl">مسح متواصل (إبقاء الكاميرا مفتوحة لأكثر من منتج)</span>
-          <input type="checkbox" id="cam-continuous" checked />
-        </label>
-        <div class="input-group">
-          <input type="text" id="cam-manual-code" class="input input-mono" data-i18n-placeholder="camManualPh" placeholder="أو اكتب رقم الباركود يدوياً..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitManualCamCode();}" />
-          <button type="button" class="btn btn-primary btn-sm" onclick="submitManualCamCode()" data-i18n="addBtn">+ إضافة</button>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary btn-full" onclick="closeCameraScanner()" data-i18n="camCloseBtn">إغلاق الكاميرا</button>
-      </div>
-    </div>
-
-
     <!-- Manual Stock Adjustment Modal (v3.0) -->
     <div id="modal-stock-adjust" class="modal" style="max-width:440px;">
       <div class="modal-header">
@@ -5112,13 +4456,6 @@
         unitCol: 'الوحدة',
         tabPurchases: 'المشتريات والموردون',
         mbnHome: 'الرئيسية',
-        mposProductsTab: 'المنتجات',
-        mposCartTab: 'السلة',
-        mposHistoryTab: 'السجل',
-        mposEditInfoBtn: 'تعديل البيانات ▾',
-        mposViewCartLbl: 'إجمالي السلة',
-        mposCheckoutNow: 'إتمام البيع ←',
-        prodExtraToolsLbl: '⚙️ أدوات إضافية (باركود جماعي / Excel) ▾',
         defaultPinWarnMsg: '⚠️ تنبيه أمني: ما زلت تستخدم الرمز السري الافتراضي (1234) لحساب المدير. يُنصح بتغييره فوراً لحماية بياناتك.',
         changeNowBtn: 'تغيير الرمز الآن',
         qaWaSummary: '📲 ملخص اليوم واتساب',
@@ -5845,13 +5182,6 @@
         unitCol: 'Unit',
         tabPurchases: 'Purchases & Suppliers',
         mbnHome: 'Home',
-        mposProductsTab: 'Products',
-        mposCartTab: 'Cart',
-        mposHistoryTab: 'History',
-        mposEditInfoBtn: 'Edit Info ▾',
-        mposViewCartLbl: 'Cart Total',
-        mposCheckoutNow: 'Checkout →',
-        prodExtraToolsLbl: '⚙️ More Tools (Batch Barcode / Excel) ▾',
         defaultPinWarnMsg: '⚠️ Security Notice: Admin is still using the default PIN (1234). Please change it immediately.',
         changeNowBtn: 'Change PIN Now',
         qaWaSummary: '📲 WhatsApp Summary',
@@ -6542,7 +5872,7 @@
     /* =========================================================================
        2. GLOBAL STATE, STORAGE KEYS & DEFAULTS
        ========================================================================= */
-    const APP_VERSION = '3.1.0';
+    const APP_VERSION = '3.0.0';
     const APP_BUILD_DATE = '2026-11-28';
     const SCHEMA_VERSION = 3;
     const STORAGE_DATA_KEY = 'saudi_pos_data_v1';
@@ -7529,16 +6859,6 @@ function jsonOut(obj) {
       applyLanguage();
     }
 
-    function toggleMobileSidebar() {
-      document.getElementById('app-sidebar').classList.toggle('open');
-      document.getElementById('sidebar-overlay').classList.toggle('open');
-    }
-
-    function closeMobileSidebar() {
-      document.getElementById('app-sidebar')?.classList.remove('open');
-      document.getElementById('sidebar-overlay')?.classList.remove('open');
-    }
-
     const TAB_TITLE_KEYS = {
       dashboard: 'tabDashboard', invoices: 'tabInvoices', returns: 'tabReturns',
       quotations: 'tabQuotations', products: 'tabProducts', customers: 'tabCustomers',
@@ -7556,16 +6876,12 @@ function jsonOut(obj) {
       if (tab === 'stocktake' && !hasPerm('canManageInventory')) { showToast(t('msgNoPerm'), 'error'); return; }
 
       activeTab = tab;
-      closeMobileSidebar();
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
       const panel = document.getElementById(`panel-${tab}`);
       const btn = document.querySelector(`.nav-item[data-tab="${tab}"]`);
       if (panel) panel.classList.add('active');
       if (btn) btn.classList.add('active');
-      document.querySelectorAll('.mbn-btn[data-mbn-tab]').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-mbn-tab') === tab);
-      });
 
       const subEl = document.getElementById('topbar-page-subtitle');
       if (subEl && TAB_TITLE_KEYS[tab]) subEl.textContent = t(TAB_TITLE_KEYS[tab]);
@@ -7582,7 +6898,6 @@ function jsonOut(obj) {
       if (tab === 'settings') populateSettingsUI();
       if (tab === 'products') renderProductsTable();
       if (tab === 'users') renderUsersTable();
-      updateMobilePosChrome();
     }
 
     function refreshAllViews() {
@@ -7653,7 +6968,7 @@ function jsonOut(obj) {
       }, 3000);
     }
 
-    const ALL_MODAL_IDS = ['modal-product', 'modal-preview', 'modal-confirm', 'modal-reset', 'modal-user', 'modal-reset-pin', 'modal-return', 'modal-customer', 'modal-expense', 'modal-receipt', 'modal-barcode', 'modal-supplier', 'modal-batch-barcode', 'modal-camera-scanner', 'modal-stock-adjust', 'modal-product-history', 'modal-supplier-pay', 'modal-purchase-return', 'modal-backup-preview'];
+    const ALL_MODAL_IDS = ['modal-product', 'modal-preview', 'modal-confirm', 'modal-reset', 'modal-user', 'modal-reset-pin', 'modal-return', 'modal-customer', 'modal-expense', 'modal-receipt', 'modal-barcode', 'modal-supplier', 'modal-batch-barcode', 'modal-stock-adjust', 'modal-product-history', 'modal-supplier-pay', 'modal-purchase-return', 'modal-backup-preview'];
 
     function openModal(id) {
       document.getElementById('modal-backdrop').classList.add('open');
@@ -7716,58 +7031,6 @@ function jsonOut(obj) {
       renderPicker(target);
     }
 
-    let activeProductsCatalogCat = '__all__';
-    let posPickerViewMode = 'grid';
-    let mobilePosSubView = 'catalog';
-
-    function setPosPickerView(mode) {
-      posPickerViewMode = mode === 'list' ? 'list' : 'grid';
-      const grid = document.getElementById('inv-picker-grid');
-      if (grid) grid.classList.toggle('view-list', posPickerViewMode === 'list');
-      document.getElementById('inv-view-grid-btn')?.classList.toggle('active', posPickerViewMode === 'grid');
-      document.getElementById('inv-view-list-btn')?.classList.toggle('active', posPickerViewMode === 'list');
-    }
-
-    function setMobilePosView(view) {
-      mobilePosSubView = view;
-      const sec = document.getElementById('panel-invoices');
-      if (sec) sec.setAttribute('data-mpos', view);
-      document.querySelectorAll('.pmt-btn[data-mpos-btn]').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-mpos-btn') === view);
-      });
-      updateMobilePosChrome();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function toggleMobileInvInfo() {
-      const card = document.getElementById('inv-info-card');
-      if (card) card.classList.toggle('mob-collapsed');
-    }
-
-    function updateMobilePosChrome() {
-      const totalQty = draftInvoiceItems.reduce((s, it) => s + Number(it.qty || 0), 0);
-      const badge = document.getElementById('mpos-cart-count-badge');
-      if (badge) badge.textContent = totalQty;
-      const floatBar = document.getElementById('pos-floating-bar');
-      const floatQty = document.getElementById('pos-float-qty');
-      const floatTot = document.getElementById('pos-float-total');
-      const grandTxt = document.getElementById('inv-sum-grand')?.textContent || '0.00';
-      if (floatQty) floatQty.textContent = totalQty;
-      if (floatTot) floatTot.textContent = grandTxt;
-      if (floatBar) {
-        const show = window.innerWidth < 1024 && activeTab === 'invoices' && mobilePosSubView === 'catalog' && draftInvoiceItems.length > 0;
-        floatBar.classList.toggle('show-bar', show);
-      }
-      const sumTxt = document.getElementById('inv-cust-summary-txt');
-      if (sumTxt) {
-        const num = document.getElementById('inv-number')?.value || '';
-        const cname = document.getElementById('inv-cust-name')?.value.trim() || t('walkIn');
-        const paySel = document.getElementById('inv-payment');
-        const payTxt = paySel && paySel.selectedOptions[0] ? paySel.selectedOptions[0].textContent : '';
-        sumTxt.textContent = `🧾 ${num} • ${cname} • ${payTxt}`;
-      }
-    }
-
     function renderPicker(target) {
       const isInv = target === 'invoice';
       const q = (document.getElementById(isInv ? 'inv-prod-search' : 'qt-prod-search').value || '').trim().toLowerCase();
@@ -7798,37 +7061,20 @@ function jsonOut(obj) {
           (p.category || '').toLowerCase().includes(q);
       });
 
-      if (isInv) {
-        const cntEl = document.getElementById('inv-picker-count');
-        if (cntEl) cntEl.textContent = `${matches.length} / ${appData.products.length}`;
-        if (grid) grid.classList.toggle('view-list', posPickerViewMode === 'list');
-      }
-
       if (!matches.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:18px; font-size:12.5px; color:var(--text-light);">${t('noProducts')}</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:14px; font-size:12px; color:var(--text-light);">${t('noProducts')}</div>`;
         return;
       }
-
-      const cartList = isInv ? draftInvoiceItems : draftQuoteItems;
-      const qtyByProd = {};
-      cartList.forEach(it => { if (it.productId) qtyByProd[it.productId] = (qtyByProd[it.productId] || 0) + Number(it.qty || 0); });
 
       grid.innerHTML = matches.map(p => {
         const primary = lang === 'ar' ? (p.nameAr || p.nameEn) : (p.nameEn || p.nameAr);
         const secondary = lang === 'ar' ? p.nameEn : p.nameAr;
         const unitTxt = getUnitLabel(p.unit || 'piece');
-        const effStk = getEffectiveStock(p);
-        const minStk = p.minStock != null ? Number(p.minStock) : 5;
-        const inCartQty = qtyByProd[p.id] || 0;
         const imgHtml = p.imageDataUrl
           ? `<div class="tile-thumb"><img src="${p.imageDataUrl}" alt="" /></div>`
           : `<div class="tile-thumb">📦</div>`;
-        const stkStyle = effStk <= 0
-          ? 'background:var(--rose-50); color:var(--rose-700);'
-          : (effStk <= minStk ? 'background:var(--amber-50); color:var(--amber-700);' : '');
         return `
-          <button type="button" class="product-tile ${inCartQty > 0 ? 'in-cart' : ''}" onclick="addProductToCart('${target}', '${p.id}')">
-            ${inCartQty > 0 ? `<span class="tile-qty-badge">×${inCartQty}</span>` : ''}
+          <button type="button" class="product-tile" onclick="addProductToCart('${target}', '${p.id}')">
             <div class="tile-top-row">
               ${imgHtml}
               <div class="tile-info">
@@ -7838,7 +7084,7 @@ function jsonOut(obj) {
             </div>
             <div class="tile-footer">
               <span class="tile-price">${Number(p.price).toFixed(2)} <small style="font-weight:600; color:var(--text-muted);">/ ${escapeHtml(unitTxt)}</small></span>
-              <span class="tile-stock" style="${stkStyle}">${getStockParent(p) ? '🔗 ' : ''}<span dir="ltr">${effStk}</span></span>
+              <span class="tile-stock" style="${getEffectiveStock(p) <= 0 ? 'background:var(--rose-50); color:var(--rose-700);' : ''}">${getStockParent(p) ? '🔗 ' : ''}${t('stockLbl')}: <span dir="ltr">${getEffectiveStock(p)}</span></span>
             </div>
           </button>`;
       }).join('');
@@ -7894,8 +7140,6 @@ function jsonOut(obj) {
         const prefix = target === 'invoice' ? 'inv' : 'qt';
         const totalCell = document.getElementById(`${prefix}-row-tot-${idx}`);
         if (totalCell) totalCell.textContent = (list[idx].qty * list[idx].unitPrice).toFixed(2);
-        const mTotalCell = document.getElementById(`${prefix}-mrow-tot-${idx}`);
-        if (mTotalCell) mTotalCell.textContent = fmtMoney(list[idx].qty * list[idx].unitPrice);
         recalcDoc(target);
       } else {
         list[idx][field] = value;
@@ -7942,26 +7186,14 @@ function jsonOut(obj) {
       const prefix = isInv ? 'inv' : 'qt';
       const list = isInv ? draftInvoiceItems : draftQuoteItems;
       const tbody = document.getElementById(`${prefix}-items-body`);
-      const mobList = isInv ? document.getElementById('inv-items-mobile') : null;
       const empty = document.getElementById(`${prefix}-items-empty`);
 
       if (!list.length) {
         tbody.innerHTML = '';
-        if (mobList) mobList.innerHTML = '';
         empty.style.display = 'block';
       } else {
         empty.style.display = 'none';
-        const canPrice = hasPerm('canEditPrice');
-        const canEditProd = hasPerm('canEditProducts');
-
-        tbody.innerHTML = list.map((it, idx) => {
-          const origP = it.originalPrice != null ? Number(it.originalPrice) : Number(it.unitPrice || 0);
-          const curP = Number(it.unitPrice || 0);
-          const costP = Number(it.costPrice || 0);
-          const isMod = it.productId && Math.abs(curP - origP) >= 0.005;
-          const isLoss = costP > 0 && curP < costP;
-          const cls = isLoss ? 'price-input price-loss' : (isMod ? 'price-input price-modified' : 'price-input');
-          return `
+        tbody.innerHTML = list.map((it, idx) => `
           <tr>
             <td>
               <div style="display:flex; flex-direction:column; gap:4px; min-width:165px;">
@@ -7982,15 +7214,25 @@ function jsonOut(obj) {
               </div>
             </td>
             <td class="text-center">
-              <div class="price-cell-wrap">
-                <input type="number" id="${prefix}-price-inp-${idx}" class="${cls}" min="0" step="0.01" value="${curP}" ${canPrice ? '' : 'disabled'} oninput="updateCartRow('${target}', ${idx}, 'unitPrice', this.value)" onchange="renderItemsTable('${target}')" />
-                ${isMod ? `<div class="price-meta-row">
-                  <span style="color:var(--text-light); text-decoration:line-through;">${origP.toFixed(2)}</span>
-                  <button type="button" class="price-mini-btn" title="${t('priceResetDone')}" onclick="resetCartItemPrice('${target}', ${idx})">↺</button>
-                  ${canEditProd ? `<button type="button" class="price-mini-btn" title="${t('priceSavedToCatalog')}" onclick="saveCartPriceToCatalog('${target}', ${idx})">💾</button>` : ''}
-                </div>` : ''}
-                ${isLoss ? `<div class="price-loss-warn">${t('priceLossWarn')} (${costP.toFixed(2)})</div>` : ''}
-              </div>
+              ${(() => {
+                const canPrice = hasPerm('canEditPrice');
+                const origP = it.originalPrice != null ? Number(it.originalPrice) : Number(it.unitPrice || 0);
+                const curP = Number(it.unitPrice || 0);
+                const costP = Number(it.costPrice || 0);
+                const isMod = it.productId && Math.abs(curP - origP) >= 0.005;
+                const isLoss = costP > 0 && curP < costP;
+                const cls = isLoss ? 'price-input price-loss' : (isMod ? 'price-input price-modified' : 'price-input');
+                return `
+                  <div class="price-cell-wrap">
+                    <input type="number" id="${prefix}-price-inp-${idx}" class="${cls}" min="0" step="0.01" value="${curP}" ${canPrice ? '' : 'disabled'} oninput="updateCartRow('${target}', ${idx}, 'unitPrice', this.value)" onchange="renderItemsTable('${target}')" />
+                    ${isMod ? `<div class="price-meta-row">
+                      <span style="color:var(--text-light); text-decoration:line-through;">${origP.toFixed(2)}</span>
+                      <button type="button" class="price-mini-btn" title="${t('priceResetDone')}" onclick="resetCartItemPrice('${target}', ${idx})">↺</button>
+                      ${hasPerm('canEditProducts') ? `<button type="button" class="price-mini-btn" title="${t('priceSavedToCatalog')}" onclick="saveCartPriceToCatalog('${target}', ${idx})">💾</button>` : ''}
+                    </div>` : ''}
+                    ${isLoss ? `<div class="price-loss-warn">${t('priceLossWarn')} (${costP.toFixed(2)})</div>` : ''}
+                  </div>`;
+              })()}
             </td>
             <td class="text-end nowrap" style="font-weight:800;" id="${prefix}-row-tot-${idx}">
               ${(Number(it.qty || 0) * Number(it.unitPrice || 0)).toFixed(2)}
@@ -7998,51 +7240,9 @@ function jsonOut(obj) {
             <td class="text-center">
               <button type="button" class="btn btn-danger btn-sm" onclick="removeCartRow('${target}', ${idx})">✕</button>
             </td>
-          </tr>`;
-        }).join('');
-
-        if (mobList) {
-          mobList.innerHTML = list.map((it, idx) => {
-            const origP = it.originalPrice != null ? Number(it.originalPrice) : Number(it.unitPrice || 0);
-            const curP = Number(it.unitPrice || 0);
-            const costP = Number(it.costPrice || 0);
-            const isMod = it.productId && Math.abs(curP - origP) >= 0.005;
-            const isLoss = costP > 0 && curP < costP;
-            const lineTot = round2(Number(it.qty || 0) * curP);
-            return `
-            <div class="m-cart-card">
-              <div class="m-cart-top">
-                <div style="flex:1; min-width:0;">
-                  ${it.productId
-                    ? `<div style="font-weight:800; font-size:13.5px; color:var(--slate-900);">${escapeHtml(lang === 'ar' ? (it.nameAr || it.nameEn) : (it.nameEn || it.nameAr))}</div>`
-                    : `<input type="text" class="input" style="min-height:36px; padding:6px 9px; font-weight:700;" value="${escapeHtml(it.nameAr)}" placeholder="اسم الصنف (عربي)" oninput="updateCartRow('${target}', ${idx}, 'nameAr', this.value)" />`
-                  }
-                  <div style="display:flex; align-items:center; gap:6px; margin-top:5px; flex-wrap:wrap;">
-                    <select class="cart-unit-select" style="min-height:28px;" onchange="updateCartRow('${target}', ${idx}, 'unit', this.value)">
-                      ${buildUnitOptionsHtml(it.unit || 'piece')}
-                    </select>
-                    <input type="number" class="${isLoss ? 'price-input price-loss' : (isMod ? 'price-input price-modified' : 'price-input')}" style="width:82px; height:30px; font-size:12.5px;" min="0" step="0.01" value="${curP}" ${canPrice ? '' : 'disabled'} oninput="updateCartRow('${target}', ${idx}, 'unitPrice', this.value)" onchange="renderItemsTable('${target}')" />
-                    ${isMod ? `<button type="button" class="price-mini-btn" onclick="resetCartItemPrice('${target}', ${idx})">↺</button>` : ''}
-                    ${(isMod && canEditProd) ? `<button type="button" class="price-mini-btn" onclick="saveCartPriceToCatalog('${target}', ${idx})">💾</button>` : ''}
-                  </div>
-                  ${isLoss ? `<div class="price-loss-warn" style="margin-top:3px;">${t('priceLossWarn')} (${costP.toFixed(2)})</div>` : ''}
-                </div>
-                <button type="button" class="btn btn-danger btn-sm" style="min-height:30px; padding:4px 9px;" onclick="removeCartRow('${target}', ${idx})">✕</button>
-              </div>
-              <div class="m-cart-controls">
-                <div class="qty-control">
-                  <button type="button" class="qty-btn" onclick="stepRowQty('${target}', ${idx}, -1)">-</button>
-                  <input type="number" class="qty-input" min="0.01" step="any" value="${it.qty}" oninput="updateCartRow('${target}', ${idx}, 'qty', this.value)" />
-                  <button type="button" class="qty-btn" onclick="stepRowQty('${target}', ${idx}, 1)">+</button>
-                </div>
-                <div style="font-size:15px; font-weight:800; color:var(--emerald-700);" id="inv-mrow-tot-${idx}">${fmtMoney(lineTot)}</div>
-              </div>
-            </div>`;
-          }).join('');
-        }
+          </tr>`).join('');
       }
       recalcDoc(target);
-      renderPicker(target);
     }
 
     function recalcDoc(target) {
@@ -8060,7 +7260,7 @@ function jsonOut(obj) {
       document.getElementById(`${prefix}-sum-taxable`).textContent = fmtMoney(calc.taxableAmount);
       document.getElementById(`${prefix}-sum-vat`).textContent = fmtMoney(calc.vatAmount);
       document.getElementById(`${prefix}-sum-grand`).textContent = fmtMoney(calc.grandTotal);
-      if (isInv) { updateCashChangeCalc(); updateSplitPaymentCalc(); updateMobilePosChrome(); }
+      if (isInv) { updateCashChangeCalc(); updateSplitPaymentCalc(); }
       return calc;
     }
 
@@ -8205,7 +7405,6 @@ function jsonOut(obj) {
       setInvoiceTypeMode('simplified');
       toggleCashChangeBox();
       renderItemsTable('invoice');
-      updateMobilePosChrome();
     }
 
     function saveInvoice(openPreview) {
@@ -8372,8 +7571,7 @@ function jsonOut(obj) {
       const totalVat = filtered.reduce((sum, inv) => sum + Number(inv.totals?.vatAmount || 0), 0);
       stats.textContent = `${t('invoicesWord')}: ${filtered.length} | ${t('salesWord')}: ${fmtMoney(totalSales)} | ${t('vatWord')}: ${fmtMoney(totalVat)}`;
 
-      const mobHist = document.getElementById('inv-history-mobile');
-      if (!filtered.length) { tbody.innerHTML = ''; if (mobHist) mobHist.innerHTML = ''; empty.style.display = 'block'; return; }
+      if (!filtered.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
       empty.style.display = 'none';
 
       const payMap = { cash: t('payCash'), mada: t('payMada'), transfer: t('payTransfer'), credit: t('payCredit'), split: t('paySplit') };
@@ -8416,41 +7614,6 @@ function jsonOut(obj) {
           </td>
         </tr>`;
       }).join('');
-      if (mobHist) {
-        mobHist.innerHTML = filtered.slice(0, 60).map(inv => {
-          const retInfo = getInvoiceReturnStatus(inv);
-          const retBadge = retInfo.status === 'full'
-            ? `<span class="badge badge-rose">${t('statusFullReturn')}</span>`
-            : (retInfo.status === 'partial' ? `<span class="badge badge-amber">${t('statusPartialReturn')}</span>` : '');
-          return `
-          <div class="m-inv-card">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-              <div>
-                <div class="input-mono" style="font-size:13.5px; color:var(--slate-900);">${escapeHtml(inv.number)}</div>
-                <div style="font-size:11px; color:var(--text-light); direction:ltr;">${escapeHtml((inv.dateTime || '').replace('T', ' '))}</div>
-              </div>
-              <div style="text-align:end;">
-                <div style="font-size:15px; font-weight:800; color:var(--emerald-700);">${fmtMoney(inv.totals?.grandTotal || 0)}</div>
-                <span class="badge badge-slate" style="font-size:10px;">${escapeHtml(payMap[inv.paymentMethod] || inv.paymentMethod)}</span>
-              </div>
-            </div>
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; font-size:12px;">
-              <strong style="color:var(--text);">${escapeHtml(inv.customer?.name || t('walkIn'))}</strong>
-              <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                <span class="badge ${inv.invoiceType === 'standard' ? 'badge-indigo' : 'badge-emerald'}" style="font-size:10px;">${inv.invoiceType === 'standard' ? 'B2B' : 'B2C'}</span>
-                ${retBadge}
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(66px, 1fr)); gap:5px; padding-top:6px; border-top:1px dashed var(--border);">
-              <button type="button" class="btn btn-primary btn-sm" onclick="previewInvoiceById('${inv.id}')">${t('btnViewPrint')}</button>
-              <button type="button" class="btn btn-pdf btn-sm" onclick="quickExportPdfById('invoice', '${inv.id}')">PDF</button>
-              <button type="button" class="btn btn-wa btn-sm" onclick="shareDocViaWhatsAppById('invoice', '${inv.id}')">WA</button>
-              ${(canRet && retInfo.status !== 'full') ? `<button type="button" class="btn btn-warning-outline btn-sm" onclick="openReturnModal('${inv.id}')">${t('btnReturn')}</button>` : ''}
-              ${canDel ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteInvoiceById('${inv.id}')">${t('btnDelete')}</button>` : ''}
-            </div>
-          </div>`;
-        }).join('');
-      }
     }
 
     function deleteInvoiceById(id) {
@@ -8600,64 +7763,24 @@ function jsonOut(obj) {
     /* =========================================================================
        11. PRODUCTS CATALOG CRUD
        ========================================================================= */
-    function setProductsCatalogCategory(cat) {
-      activeProductsCatalogCat = cat;
-      renderProductsTable();
-    }
-
-    function setMobileProductsDensity(mode) {
-      const box = document.getElementById('products-mobile-cards');
-      if (box) box.classList.toggle('compact-mode', mode === 'compact');
-      document.getElementById('prod-mview-card-btn')?.classList.toggle('active', mode !== 'compact');
-      document.getElementById('prod-mview-compact-btn')?.classList.toggle('active', mode === 'compact');
-    }
-
     function renderProductsTable() {
       const q = (document.getElementById('prod-table-search').value || '').trim().toLowerCase();
       const tbody = document.getElementById('products-table-body');
-      const mobGrid = document.getElementById('products-mobile-cards');
       const empty = document.getElementById('products-table-empty');
-      const pillsEl = document.getElementById('prod-cat-pills');
-      const showBadge = document.getElementById('prod-showing-badge');
+      const filtered = appData.products.filter(p =>
+        (p.nameAr || '').toLowerCase().includes(q) ||
+        (p.nameEn || '').toLowerCase().includes(q) ||
+        (p.sku || '').toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q) ||
+        (p.description || '').toLowerCase().includes(q)
+      );
 
-      const cats = getUniqueCategories();
-      if (pillsEl) {
-        if (!cats.length) {
-          pillsEl.style.display = 'none';
-          activeProductsCatalogCat = '__all__';
-        } else {
-          pillsEl.style.display = 'flex';
-          if (activeProductsCatalogCat !== '__all__' && !cats.includes(activeProductsCatalogCat)) {
-            activeProductsCatalogCat = '__all__';
-          }
-          pillsEl.innerHTML = `<button type="button" class="cat-pill ${activeProductsCatalogCat === '__all__' ? 'active' : ''}" onclick="setProductsCatalogCategory('__all__')">${t('allCatsLbl')} (${appData.products.length})</button>` +
-            cats.map(c => `<button type="button" class="cat-pill ${activeProductsCatalogCat === c ? 'active' : ''}" onclick="setProductsCatalogCategory('${escapeHtml(c).replace(/'/g, '&#39;')}')">${escapeHtml(c)}</button>`).join('');
-        }
-      }
-
-      const filtered = appData.products.filter(p => {
-        if (activeProductsCatalogCat !== '__all__' && (p.category || '').trim() !== activeProductsCatalogCat) return false;
-        return (p.nameAr || '').toLowerCase().includes(q) ||
-          (p.nameEn || '').toLowerCase().includes(q) ||
-          (p.sku || '').toLowerCase().includes(q) ||
-          (p.category || '').toLowerCase().includes(q) ||
-          (p.description || '').toLowerCase().includes(q);
-      });
-
-      if (showBadge) showBadge.textContent = `${filtered.length} / ${appData.products.length}`;
-
-      if (!filtered.length) {
-        tbody.innerHTML = '';
-        if (mobGrid) mobGrid.innerHTML = '';
-        empty.style.display = 'block';
-        return;
-      }
+      if (!filtered.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
       empty.style.display = 'none';
 
       const canEditProd = hasPerm('canEditProducts');
       const canInv = hasPerm('canManageInventory');
       const canProfits = hasPerm('canViewProfits');
-
       tbody.innerHTML = filtered.map(p => {
         const eff = getEffectiveStock(p);
         const minStk = p.minStock != null ? Number(p.minStock) : 5;
@@ -8697,60 +7820,6 @@ function jsonOut(obj) {
           </td>
         </tr>`;
       }).join('');
-
-      if (mobGrid) {
-        mobGrid.innerHTML = filtered.map(p => {
-          const eff = getEffectiveStock(p);
-          const minStk = p.minStock != null ? Number(p.minStock) : 5;
-          const par = getStockParent(p);
-          const parName = par ? (lang === 'ar' ? (par.nameAr || par.nameEn) : (par.nameEn || par.nameAr)) : '';
-          const fac = Number(p.stockFactor || 1);
-          const stkBadge = eff <= 0 ? 'badge-rose' : (eff <= minStk ? 'badge-amber' : 'badge-emerald');
-          const profitVal = round2(Number(p.price || 0) - Number(p.costPrice || 0));
-          const unitTxt = getUnitLabel(p.unit || 'piece');
-          return `
-          <div class="m-prod-card">
-            <div class="m-prod-head">
-              <div class="m-prod-thumb">${p.imageDataUrl ? `<img src="${p.imageDataUrl}" alt="" />` : '📦'}</div>
-              <div class="m-prod-meta">
-                <div class="m-prod-title">${escapeHtml(lang === 'ar' ? (p.nameAr || p.nameEn) : (p.nameEn || p.nameAr))}</div>
-                ${p.nameEn && p.nameEn !== p.nameAr ? `<div class="m-prod-sub">${escapeHtml(lang === 'ar' ? p.nameEn : p.nameAr)}</div>` : ''}
-                <div class="m-prod-tags">
-                  ${p.sku ? `<span class="badge badge-slate input-mono" style="font-size:10px; padding:2px 7px;">${escapeHtml(p.sku)}</span>` : ''}
-                  ${p.category ? `<span class="badge badge-indigo" style="font-size:10px; padding:2px 7px;">${escapeHtml(p.category)}</span>` : ''}
-                  <span class="badge badge-slate" style="font-size:10px; padding:2px 7px;">${escapeHtml(unitTxt)}</span>
-                  ${par ? `<span class="badge badge-indigo" style="font-size:10px; padding:2px 7px;">🔗 ${escapeHtml(parName)} ×${fac}</span>` : ''}
-                </div>
-              </div>
-              <span class="badge ${stkBadge}" style="flex-shrink:0;" dir="ltr">${t('stockLbl')}: ${eff}</span>
-            </div>
-
-            <div class="m-prod-stats">
-              <div class="m-prod-stat-cell">
-                <div class="m-prod-stat-lbl">${t('colPrice')}</div>
-                <div class="m-prod-stat-val" style="color:var(--emerald-700);">${fmtMoney(p.price)}</div>
-              </div>
-              ${canProfits ? `
-              <div class="m-prod-stat-cell">
-                <div class="m-prod-stat-lbl">${t('costPriceCol')}</div>
-                <div class="m-prod-stat-val" style="color:var(--text-muted);">${fmtMoney(p.costPrice || 0)}</div>
-              </div>
-              <div class="m-prod-stat-cell">
-                <div class="m-prod-stat-lbl">${t('profitUnitCol')}</div>
-                <div class="m-prod-stat-val" style="color:${profitVal >= 0 ? 'var(--indigo-700)' : 'var(--rose-700)'};">${fmtMoney(profitVal)}</div>
-              </div>` : ''}
-            </div>
-
-            <div class="m-prod-actions">
-              ${canEditProd ? `<button type="button" class="btn btn-primary btn-sm" onclick="openProductModal('${p.id}')">✏️ ${t('btnEdit')}</button>` : ''}
-              <button type="button" class="btn btn-secondary btn-sm" onclick="openBarcodeModal('${p.id}')">🏷️ ${t('btnBarcode')}</button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="openProductHistoryModal('${p.id}')">📜 ${t('btnProdHist')}</button>
-              ${(canInv && !par) ? `<button type="button" class="btn btn-warning-outline btn-sm" onclick="openStockAdjustModal('${p.id}')">⚖️ ${t('btnStockAdj')}</button>` : ''}
-              ${canEditProd ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteProductById('${p.id}')">🗑️</button>` : ''}
-            </div>
-          </div>`;
-        }).join('');
-      }
     }
 
     function renderProductModalImagePreview(dataUrl) {
@@ -8939,7 +8008,6 @@ function jsonOut(obj) {
       setDisp('qa-btn-expense', hasPerm('canManageExpenses'), 'inline-flex');
       setDisp('tab-btn-closing', hasPerm('canPerformClosing'));
       setDisp('tab-btn-reports', hasPerm('canViewReports'));
-      setDisp('mbn-btn-reports', hasPerm('canViewReports'));
       setDisp('tab-btn-users', isAdmin() || hasPerm('canManageUsers'));
       setDisp('tab-btn-settings', hasPerm('canAccessSettings'));
       setDisp('qa-btn-returns', hasPerm('canProcessReturns'), 'inline-flex');
@@ -8971,7 +8039,6 @@ function jsonOut(obj) {
       setDisp('set-require-login-row', isAdmin(), 'flex');
       setDisp('btn-add-product', hasPerm('canEditProducts'), 'inline-flex');
       setDisp('btn-import-products', hasPerm('canEditProducts'), 'inline-flex');
-      setDisp('btn-import-products-mob', hasPerm('canEditProducts'), 'inline-flex');
 
       const canDisc = hasPerm('canGiveDiscount');
       ['inv-disc-val', 'inv-disc-type', 'qt-disc-val', 'qt-disc-type'].forEach(elId => {
@@ -13068,240 +12135,6 @@ function jsonOut(obj) {
 
 
     /* =========================================================================
-       14L. v2.5 MOBILE CAMERA BARCODE SCANNER (Native BarcodeDetector + ZXing Fallback)
-       ========================================================================= */
-    let _camTarget = 'invoice';
-    let _camStream = null;
-    let _camLoopId = null;
-    let _camDetector = null;
-    let _camZxingReader = null;
-    let _camTorchOn = false;
-    let _camLastCode = '';
-    let _camLastTime = 0;
-
-    function setCamStatus(msg, kind = '') {
-      const el = document.getElementById('cam-status');
-      if (!el) return;
-      el.textContent = msg;
-      el.className = 'cam-status-bar' + (kind ? ' ' + kind : '');
-    }
-
-    function stopCameraStream() {
-      if (_camLoopId) { cancelAnimationFrame(_camLoopId); _camLoopId = null; }
-      if (_camZxingReader) {
-        try { _camZxingReader.reset(); } catch (_) {}
-        _camZxingReader = null;
-      }
-      if (_camStream) {
-        try { _camStream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
-        _camStream = null;
-      }
-      const vid = document.getElementById('cam-video');
-      if (vid) vid.srcObject = null;
-      _camTorchOn = false;
-      const tBtn = document.getElementById('cam-torch-btn');
-      if (tBtn) tBtn.style.display = 'none';
-    }
-
-    function closeCameraScanner() {
-      stopCameraStream();
-      if (_camTarget === 'product_sku') {
-        openModal('modal-product');
-      } else {
-        closeModals();
-      }
-    }
-
-    async function toggleCameraTorch() {
-      if (!_camStream) return;
-      const track = _camStream.getVideoTracks()[0];
-      if (!track) return;
-      try {
-        _camTorchOn = !_camTorchOn;
-        await track.applyConstraints({ advanced: [{ torch: _camTorchOn }] });
-      } catch (_) {}
-    }
-
-    function flashCamSuccess() {
-      const fl = document.getElementById('cam-flash');
-      if (!fl) return;
-      fl.classList.add('flash');
-      setTimeout(() => fl.classList.remove('flash'), 220);
-    }
-
-    function handleScannedBarcodeValue(rawCode) {
-      const code = String(rawCode || '').trim();
-      if (!code) return;
-      const now = Date.now();
-      if (code === _camLastCode && (now - _camLastTime) < 1500) return;
-      _camLastCode = code;
-      _camLastTime = now;
-
-      if (navigator.vibrate) { try { navigator.vibrate(70); } catch (_) {} }
-      flashCamSuccess();
-
-      if (_camTarget === 'product_sku') {
-        const skuInp = document.getElementById('pm-sku');
-        if (skuInp) skuInp.value = code;
-        playPosSound('ok');
-        showToast(`${t('camSkuCaptured')}: ${code}`, 'success');
-        closeCameraScanner();
-        return;
-      }
-      if (_camTarget === 'products_search') {
-        const sInp = document.getElementById('prod-table-search');
-        if (sInp) sInp.value = code;
-        playPosSound('ok');
-        renderProductsTable();
-        closeCameraScanner();
-        return;
-      }
-
-      const q = code.toLowerCase();
-      if (_camTarget === 'stocktake') {
-        const prod = appData.products.find(p => !p.stockParentId && (p.sku || '').toLowerCase() === q);
-        if (prod) {
-          stocktakeCounts[prod.id] = round2(Number(stocktakeCounts[prod.id] || 0) + 1);
-          playPosSound('ok');
-          renderStocktakeTable();
-          setCamStatus(`${t('camScannedOk')} ${prod.nameAr || prod.nameEn} (${stocktakeCounts[prod.id]})`, 'ok');
-        } else {
-          playPosSound('error');
-          setCamStatus(`${t('msgBarcodeNotFound')} (${code})`, 'err');
-        }
-      } else if (_camTarget === 'purchase') {
-        const prod = appData.products.find(p => !p.stockParentId && (p.sku || '').toLowerCase() === q);
-        if (prod) {
-          addProductToPurchase(prod.id);
-          playPosSound('ok');
-          setCamStatus(`${t('camScannedOk')} ${prod.nameAr || prod.nameEn}`, 'ok');
-        } else {
-          playPosSound('error');
-          setCamStatus(`${t('msgBarcodeNotFound')} (${code})`, 'err');
-        }
-      } else {
-        const prod = appData.products.find(p => (p.sku || '').toLowerCase() === q);
-        if (prod) {
-          addProductToCart(_camTarget, prod.id);
-          playPosSound('ok');
-          setCamStatus(`${t('camScannedOk')} ${prod.nameAr || prod.nameEn}`, 'ok');
-        } else {
-          playPosSound('error');
-          setCamStatus(`${t('msgBarcodeNotFound')} (${code})`, 'err');
-        }
-      }
-
-      const cont = document.getElementById('cam-continuous')?.checked;
-      if (!cont) closeCameraScanner();
-    }
-
-    function submitManualCamCode() {
-      const inp = document.getElementById('cam-manual-code');
-      if (!inp) return;
-      const val = inp.value.trim();
-      if (!val) return;
-      _camLastCode = '';
-      handleScannedBarcodeValue(val);
-      inp.value = '';
-    }
-
-    function loadZxingFallbackScript() {
-      return new Promise((resolve, reject) => {
-        if (window.ZXing && window.ZXing.BrowserMultiFormatReader) { resolve(); return; }
-        const existing = document.getElementById('zxing-fallback-script');
-        if (existing) {
-          existing.addEventListener('load', () => resolve());
-          existing.addEventListener('error', () => reject(new Error('load_failed')));
-          return;
-        }
-        const sc = document.createElement('script');
-        sc.id = 'zxing-fallback-script';
-        sc.src = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
-        sc.async = true;
-        sc.onload = () => resolve();
-        sc.onerror = () => reject(new Error('load_failed'));
-        document.head.appendChild(sc);
-      });
-    }
-
-    async function openCameraScanner(target) {
-      _camTarget = target || 'invoice';
-      _camLastCode = '';
-      _camLastTime = 0;
-      const contChk = document.getElementById('cam-continuous');
-      if (contChk) contChk.checked = (_camTarget !== 'product_sku');
-      const manInp = document.getElementById('cam-manual-code');
-      if (manInp) manInp.value = '';
-      setCamStatus(t('camStarting'));
-      openModal('modal-camera-scanner');
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setCamStatus(t('camHttpsErr'), 'err');
-        return;
-      }
-
-      try {
-        if ('BarcodeDetector' in window) {
-          if (!_camDetector) {
-            _camDetector = new window.BarcodeDetector({
-              formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'itf', 'qr_code']
-            });
-          }
-          _camStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-            audio: false
-          });
-          const vid = document.getElementById('cam-video');
-          vid.srcObject = _camStream;
-          await vid.play();
-
-          // Check torch capability
-          try {
-            const track = _camStream.getVideoTracks()[0];
-            const caps = track.getCapabilities ? track.getCapabilities() : {};
-            if (caps.torch) document.getElementById('cam-torch-btn').style.display = 'inline-flex';
-          } catch (_) {}
-
-          setCamStatus(t('camPointHint'));
-          const scanLoop = async () => {
-            if (!_camStream) return;
-            try {
-              if (vid.readyState >= 2) {
-                const barcodes = await _camDetector.detect(vid);
-                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
-                  handleScannedBarcodeValue(barcodes[0].rawValue);
-                }
-              }
-            } catch (_) {}
-            if (_camStream) _camLoopId = requestAnimationFrame(scanLoop);
-          };
-          _camLoopId = requestAnimationFrame(scanLoop);
-        } else {
-          // iOS Safari / Firefox fallback via ZXing (when online over HTTPS)
-          try {
-            await loadZxingFallbackScript();
-            const vid = document.getElementById('cam-video');
-            _camZxingReader = new window.ZXing.BrowserMultiFormatReader();
-            setCamStatus(t('camPointHint'));
-            _camZxingReader.decodeFromConstraints(
-              { video: { facingMode: { ideal: 'environment' } } },
-              vid,
-              (result) => {
-                if (result && result.getText) handleScannedBarcodeValue(result.getText());
-              }
-            );
-          } catch (_) {
-            setCamStatus(t('camNoDecoderErr'), 'err');
-          }
-        }
-      } catch (err) {
-        console.error('Camera error:', err);
-        setCamStatus(t('camHttpsErr'), 'err');
-      }
-    }
-
-
-    /* =========================================================================
        14M. v3.0 PROFESSIONAL MODULES: AUDIT LOG, THEME, STOCK ADJ, SUPPLIER OPS & WA SUMMARY
        ========================================================================= */
     function initTheme() {
@@ -14128,7 +12961,6 @@ function jsonOut(obj) {
     /* =========================================================================
        16. SAFE BOOTSTRAP ON DOMContentLoaded
        ========================================================================= */
-    window.addEventListener('resize', () => { updateMobilePosChrome(); });
     window.addEventListener('DOMContentLoaded', () => {
       try {
         const gasBlock = document.getElementById('gas-code-block');
