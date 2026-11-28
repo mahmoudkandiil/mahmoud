@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=1280" />
   <meta name="theme-color" content="#059669" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23059669'/%3E%3Ctext x='64' y='82' font-family='Arial,sans-serif' font-size='64' font-weight='900' fill='white' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E" />
-  <title>Mahmoud POS V3.0 – Desktop Edition</title>
+  <title>Mahmoud POS V3.2 – Desktop Final Edition</title>
 
   <!-- Dynamic @page print rule updated right before window.print() -->
   <style id="dynamic-page-style">
@@ -73,7 +73,7 @@
       font-size: 14px;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+      overflow-x: auto;
     }
 
     button, input, select, textarea { font-family: inherit; font-size: inherit; }
@@ -543,7 +543,7 @@
       display: flex;
       min-height: 100vh;
       width: 100%;
-      min-width: 1120px;
+      min-width: 1024px;
     }
 
     .sidebar {
@@ -562,11 +562,12 @@
     }
 
     .sidebar-brand {
-      padding: 16px 16px 14px;
+      padding: 12px 14px 11px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
     }
 
     .sidebar-brand-text { min-width: 0; flex: 1; }
@@ -581,32 +582,39 @@
 
     .sidebar-nav {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 12px 10px;
+      scrollbar-width: thin;
+      scrollbar-color: #475569 transparent;
+      padding: 8px 9px 14px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
     }
+    .sidebar-nav::-webkit-scrollbar { width: 6px; }
+    .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+    .sidebar-nav::-webkit-scrollbar-thumb { background: #475569; border-radius: 999px; }
 
     .sidebar-section-lbl {
-      font-size: 10.5px; font-weight: 800; color: #64748b;
-      padding: 10px 10px 4px; letter-spacing: 0.03em; text-transform: uppercase;
+      font-size: 10px; font-weight: 800; color: #64748b;
+      padding: 7px 10px 2px; letter-spacing: 0.03em; text-transform: uppercase;
     }
 
     .nav-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 7.5px 11px;
+      border-radius: 9px;
       border: none;
       background: transparent;
       color: #cbd5e1;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-align: start;
+      flex-shrink: 0;
       transition: all 0.14s ease;
     }
     .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
@@ -1391,7 +1399,7 @@
         </div>
         <div class="sidebar-brand-text">
           <div class="sidebar-brand-title" id="sidebar-store-title">Mahmoud POS</div>
-          <div class="sidebar-brand-sub"><span>Mahmoud POS</span><span class="version-badge" style="margin:0; padding:1px 6px; font-size:10px;">V3.0 Desktop</span></div>
+          <div class="sidebar-brand-sub"><span>Mahmoud POS</span><span class="version-badge" style="margin:0; padding:1px 6px; font-size:10px;">V3.2 Desktop</span></div>
         </div>
       </div>
 
@@ -1511,7 +1519,7 @@
       <div class="sidebar-footer">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span data-i18n="shortcutsLbl">اختصارات:</span>
-          <span style="direction:ltr; font-family:monospace; color:#cbd5e1;">F2 / F4 / F9</span>
+          <span style="direction:ltr; font-family:monospace; color:#cbd5e1;">F2 F4 F8 F9 F10</span>
         </div>
         <div style="font-size:10px; color:#64748b;" data-i18n="appSub">متوافق مع ZATCA المرحلة الأولى</div>
       </div>
@@ -1523,7 +1531,7 @@
         <div class="topbar-inner" style="max-width:none;">
           <div class="brand">
             <div>
-              <h1 class="brand-title"><span id="nav-store-title">Mahmoud POS</span><span class="version-badge">V3.0 Desktop</span></h1>
+              <h1 class="brand-title"><span id="nav-store-title">Mahmoud POS</span><span class="version-badge">V3.2 Desktop</span></h1>
               <p class="brand-sub" id="topbar-page-subtitle" data-i18n="tabDashboard">الصفحة الرئيسية</p>
             </div>
           </div>
@@ -2734,6 +2742,7 @@
 
               <div style="border-top:1px solid var(--surface-alt); padding-top:8px;">
                 <div class="summary-row"><span data-i18n="netCashSalesLbl">صافي المبيعات النقدية</span><strong id="cls-net-cash">0.00</strong></div>
+                <div class="summary-row" style="color:var(--emerald-700);"><span data-i18n="cashReceiptsLbl">تحصيلات سندات القبض النقدية</span><strong id="cls-cash-receipts" style="color:var(--emerald-700);">+ 0.00</strong></div>
                 <div class="summary-row" style="color:var(--rose-700);"><span data-i18n="cashExpensesLbl">مصروفات نقدية من الصندوق</span><strong id="cls-cash-expenses" style="color:var(--rose-700);">- 0.00</strong></div>
                 <div class="summary-row"><span data-i18n="expectedCashLbl">النقدي المتوقع بالصندوق</span><strong id="cls-expected-cash" style="color:var(--indigo-700);">0.00</strong></div>
               </div>
@@ -4456,6 +4465,12 @@
         unitCol: 'الوحدة',
         tabPurchases: 'المشتريات والموردون',
         mbnHome: 'الرئيسية',
+        cashReceiptsLbl: 'تحصيلات سندات القبض النقدية',
+        msgInvClosedLocked: 'لا يمكن تعديل أو حذف فاتورة تم إغلاقها مسبقاً في تقرير Z-Report.',
+        msgInvHasLinkedDocs: 'لا يمكن حذف هذه الفاتورة لارتباطها بمرتجعات أو سندات قبض مسجلة.',
+        msgPurOverReturn: 'كمية إرجاع المشتريات تتجاوز الكمية المتبقية القابلة للإرجاع في هذه الفاتورة!',
+        supStatementTitleAr: 'كشف حساب مورد',
+        supStatementBoxTitle: 'بيانات المورد / Supplier',
         defaultPinWarnMsg: '⚠️ تنبيه أمني: ما زلت تستخدم الرمز السري الافتراضي (1234) لحساب المدير. يُنصح بتغييره فوراً لحماية بياناتك.',
         changeNowBtn: 'تغيير الرمز الآن',
         qaWaSummary: '📲 ملخص اليوم واتساب',
@@ -5182,6 +5197,12 @@
         unitCol: 'Unit',
         tabPurchases: 'Purchases & Suppliers',
         mbnHome: 'Home',
+        cashReceiptsLbl: 'Cash Payment Receipts Collected',
+        msgInvClosedLocked: 'Cannot edit or delete an invoice already closed in a Z-Report.',
+        msgInvHasLinkedDocs: 'Cannot delete this invoice because it has linked returns or payment receipts.',
+        msgPurOverReturn: 'Purchase return quantity exceeds the remaining returnable quantity on this invoice!',
+        supStatementTitleAr: 'Supplier Account Statement',
+        supStatementBoxTitle: 'Supplier Details',
         defaultPinWarnMsg: '⚠️ Security Notice: Admin is still using the default PIN (1234). Please change it immediately.',
         changeNowBtn: 'Change PIN Now',
         qaWaSummary: '📲 WhatsApp Summary',
@@ -5872,7 +5893,7 @@
     /* =========================================================================
        2. GLOBAL STATE, STORAGE KEYS & DEFAULTS
        ========================================================================= */
-    const APP_VERSION = '3.0.0';
+    const APP_VERSION = '3.2.0';
     const APP_BUILD_DATE = '2026-11-28';
     const SCHEMA_VERSION = 3;
     const STORAGE_DATA_KEY = 'saudi_pos_data_v1';
@@ -6866,7 +6887,7 @@ function jsonOut(obj) {
     };
 
     function switchTab(tab) {
-      if (tab === 'users' && !isAdmin()) { showToast(t('msgNoPerm'), 'error'); return; }
+      if (tab === 'users' && !(isAdmin() || hasPerm('canManageUsers'))) { showToast(t('msgNoPerm'), 'error'); return; }
       if (tab === 'settings' && !hasPerm('canAccessSettings')) { showToast(t('msgNoPerm'), 'error'); return; }
       if (tab === 'returns' && !hasPerm('canProcessReturns')) { showToast(t('msgNoPerm'), 'error'); return; }
       if (tab === 'expenses' && !hasPerm('canManageExpenses')) { showToast(t('msgNoPerm'), 'error'); return; }
@@ -6979,7 +7000,6 @@ function jsonOut(obj) {
     }
 
     function closeModals() {
-      stopCameraStream();
       document.getElementById('modal-backdrop').classList.remove('open');
       ALL_MODAL_IDS.forEach(m => {
         const el = document.getElementById(m);
@@ -7526,8 +7546,20 @@ function jsonOut(obj) {
 
         const idx = appData.invoices.findIndex(x => x.id === invRecord.id);
         if (idx >= 0) {
+          const oldInv = appData.invoices[idx];
+          if (oldInv.closingId) {
+            showToast(t('msgInvClosedLocked'), 'error');
+            return;
+          }
+          // Reconcile stock: restore old quantities then deduct new quantities
+          (oldInv.items || []).forEach(it => {
+            if (it.productId) adjustProductStock(it.productId, Number(it.qty || 0), 'sale_edit_rev', invRecord.number, 'Invoice edit reversal');
+          });
+          invRecord.items.forEach(it => {
+            if (it.productId) adjustProductStock(it.productId, -Number(it.qty || 0), 'sale_edit', invRecord.number, custName || t('walkIn'));
+          });
           appData.invoices[idx] = invRecord;
-          logAudit('sales', 'update', invRecord.number, `Edited invoice total: ${fmtMoney(totals.grandTotal)}`);
+          logAudit('sales', 'update', invRecord.number, `Edited invoice total: ${fmtMoney(oldInv.totals?.grandTotal || 0)}→${fmtMoney(totals.grandTotal)}`);
         } else {
           appData.invoices.unshift(invRecord);
           appData.settings.nextInvoiceNumber = (parseInt(appData.settings.nextInvoiceNumber, 10) || 1) + 1;
@@ -7620,10 +7652,18 @@ function jsonOut(obj) {
       if (!hasPerm('canDeleteInvoices')) { showToast(t('msgNoPerm'), 'error'); return; }
       const inv = appData.invoices.find(x => x.id === id);
       if (!inv) return;
+      if (inv.closingId) { showToast(t('msgInvClosedLocked'), 'error'); return; }
+      const hasLinkedRet = (appData.returns || []).some(r => r.originalInvoiceId === id);
+      const hasLinkedRcpt = (appData.receipts || []).some(r => r.invoiceId === id);
+      if (hasLinkedRet || hasLinkedRcpt) { showToast(t('msgInvHasLinkedDocs'), 'error'); return; }
+
       openConfirmModal(t('btnDelete'), t('confirmDelInv'), () => {
         const snap = JSON.stringify(appData);
+        (inv.items || []).forEach(item => {
+          if (item.productId) adjustProductStock(item.productId, Number(item.qty || 0), 'invoice_delete', inv.number, 'Restored on invoice delete');
+        });
         appData.invoices = appData.invoices.filter(x => x.id !== id);
-        logAudit('sales', 'delete', inv.number, `Deleted invoice (${fmtMoney(inv.totals?.grandTotal || 0)})`);
+        logAudit('sales', 'delete', inv.number, `Deleted invoice & restored stock (${fmtMoney(inv.totals?.grandTotal || 0)})`);
         if (!saveLocalData(true)) { appData = normalizeLoadedData(JSON.parse(snap)); return; }
         refreshAllViews();
         showToast(t('msgDeleted'), 'info');
@@ -7739,13 +7779,15 @@ function jsonOut(obj) {
       draftInvoiceItems = JSON.parse(JSON.stringify(qt.items || []));
       document.getElementById('inv-cust-name').value = qt.customer?.name || '';
       document.getElementById('inv-cust-phone').value = qt.customer?.phone || '';
-      document.getElementById('inv-cust-vat').value = qt.customer?.vat || '';
+      const qtVat = (qt.customer?.vat || '').trim();
+      setInvoiceTypeMode(qtVat ? 'standard' : 'simplified');
+      document.getElementById('inv-cust-vat').value = qtVat;
       document.getElementById('inv-cust-address').value = qt.customer?.address || '';
       document.getElementById('inv-price-mode').value = qt.priceMode || 'exclusive';
       document.getElementById('inv-disc-val').value = qt.discountVal || 0;
       document.getElementById('inv-disc-type').value = qt.discountType || 'fixed';
       document.getElementById('inv-notes').value = `${lang === 'ar' ? 'مرجع عرض السعر:' : 'Quotation Ref:'} ${qt.number}`;
-      updateInvoiceTypeBadge();
+      onCustVatInput();
       renderItemsTable('invoice');
       switchTab('invoices');
       showToast(t('msgConverted'), 'success');
@@ -7946,12 +7988,16 @@ function jsonOut(obj) {
 
     function deleteProductById(id) {
       if (!hasPerm('canEditProducts')) { showToast(t('msgNoPerm'), 'error'); return; }
+      const p = appData.products.find(x => x.id === id);
+      if (!p) return;
       openConfirmModal(t('btnDelete'), t('confirmDelProd'), () => {
+        const snap = JSON.stringify(appData);
         appData.products = appData.products.filter(x => x.id !== id);
         appData.products.forEach(ch => {
           if (ch.stockParentId === id) { ch.stockParentId = ''; ch.stockFactor = 1; }
         });
-        saveLocalData(true);
+        logAudit('inventory', 'delete', p.nameAr || p.nameEn, `Deleted product (SKU: ${p.sku || '-'})`);
+        if (!saveLocalData(true)) { appData = normalizeLoadedData(JSON.parse(snap)); return; }
         refreshAllViews();
         showToast(t('msgDeleted'), 'info');
       });
@@ -8106,8 +8152,13 @@ function jsonOut(obj) {
     }
 
     function logoutAndLock() {
+      if (currentUser) {
+        logAudit('auth', 'security', currentUser.username, 'Signed out / Locked session');
+        saveLocalData(false);
+      }
       currentUser = null;
       try { sessionStorage.removeItem(STORAGE_SESSION_USER_KEY); } catch (_) {}
+      applyRolePermissions();
       showLoginOverlay();
     }
 
@@ -8116,13 +8167,25 @@ function jsonOut(obj) {
       try { savedUid = sessionStorage.getItem(STORAGE_SESSION_USER_KEY); } catch (_) {}
       if (savedUid) {
         const u = appData.users.find(x => x.id === savedUid && x.active);
-        if (u) { currentUser = u; hideLoginOverlay(); return; }
+        if (u) {
+          currentUser = u;
+          hideLoginOverlay();
+          applyRolePermissions();
+          refreshAllViews();
+          return;
+        }
       }
       if (appData.settings.requireLogin === false) {
-        currentUser = appData.users.find(u => u.role === 'admin' && u.active) || appData.users[0];
+        currentUser = appData.users.find(u => u.role === 'admin' && u.active) || appData.users.find(u => u.active) || appData.users[0];
+        if (currentUser) {
+          try { sessionStorage.setItem(STORAGE_SESSION_USER_KEY, currentUser.id); } catch (_) {}
+        }
         hideLoginOverlay();
+        applyRolePermissions();
+        refreshAllViews();
         return;
       }
+      applyRolePermissions();
       showLoginOverlay();
     }
 
@@ -8709,6 +8772,11 @@ function jsonOut(obj) {
         appData.closings = [];
         appData.quotes = [];
         appData.products = [];
+        appData.purchases = [];
+        appData.purchaseReturns = [];
+        appData.supplierPayments = [];
+        appData.stockMovements = [];
+        appData.stockAudits = [];
         appData.settings.nextInvoiceNumber = 1;
         appData.settings.nextReturnNumber = 1;
         appData.settings.nextQuoteNumber = 1;
@@ -9056,7 +9124,7 @@ function jsonOut(obj) {
       return 0;
     }
 
-    function computePeriodMetrics(invoicesList, returnsList, expensesList = []) {
+    function computePeriodMetrics(invoicesList, returnsList, expensesList = [], receiptsList = []) {
       const payMethods = ['cash', 'mada', 'transfer', 'credit'];
       const payBreakdown = {};
       payMethods.forEach(m => { payBreakdown[m] = { sales: 0, returns: 0, net: 0 }; });
@@ -9101,6 +9169,11 @@ function jsonOut(obj) {
         if (exp.paymentMethod === 'cash' && exp.deductFromDrawer !== false) cashDrawerExpenses += amt;
       });
 
+      let cashReceiptsTotal = 0;
+      (receiptsList || []).forEach(rc => {
+        if (rc.paymentMethod === 'cash') cashReceiptsTotal += Number(rc.amount || 0);
+      });
+
       payMethods.forEach(m => { payBreakdown[m].net = round2(payBreakdown[m].sales - payBreakdown[m].returns); });
 
       const netTaxable = round2(salesTaxable - returnsTaxable);
@@ -9126,6 +9199,7 @@ function jsonOut(obj) {
         grossProfit,
         totalExpenses: round2(totalExpenses),
         cashDrawerExpenses: round2(cashDrawerExpenses),
+        cashReceiptsTotal: round2(cashReceiptsTotal),
         netProfit,
         payBreakdown
       };
@@ -9145,7 +9219,7 @@ function jsonOut(obj) {
       const modeEl = document.getElementById('cls-mode');
       const mode = modeEl ? modeEl.value : 'shift';
       let periodLabel = '';
-      let invs = [], rets = [], exps = [];
+      let invs = [], rets = [], exps = [], rcpts = [];
 
       if (mode === 'date') {
         const dStr = document.getElementById('cls-date')?.value || getLocalDateStr();
@@ -9153,6 +9227,7 @@ function jsonOut(obj) {
         invs = appData.invoices.filter(x => !x.closingId && (x.dateTime || '').slice(0, 10) === dStr);
         rets = appData.returns.filter(x => !x.closingId && (x.dateTime || '').slice(0, 10) === dStr);
         exps = appData.expenses.filter(x => !x.closingId && (x.dateTime || '').slice(0, 10) === dStr);
+        rcpts = (appData.receipts || []).filter(x => !x.closingId && (x.dateTime || '').slice(0, 10) === dStr);
       } else {
         const lastClosing = appData.closings[0] || null;
         const sinceIso = lastClosing ? lastClosing.closedAt : null;
@@ -9162,8 +9237,9 @@ function jsonOut(obj) {
         invs = appData.invoices.filter(x => !x.closingId && (!sinceIso || (x.isoTimestamp || '') > sinceIso));
         rets = appData.returns.filter(x => !x.closingId && (!sinceIso || (x.isoTimestamp || '') > sinceIso));
         exps = appData.expenses.filter(x => !x.closingId && (!sinceIso || (x.isoTimestamp || '') > sinceIso));
+        rcpts = (appData.receipts || []).filter(x => !x.closingId && (!sinceIso || (x.isoTimestamp || '') > sinceIso));
       }
-      return { mode, periodLabel, invs, rets, exps, metrics: computePeriodMetrics(invs, rets, exps) };
+      return { mode, periodLabel, invs, rets, exps, rcpts, metrics: computePeriodMetrics(invs, rets, exps, rcpts) };
     }
 
     function renderClosingView() {
@@ -9209,11 +9285,14 @@ function jsonOut(obj) {
       const opening = Math.max(0, Number(document.getElementById('cls-opening-cash')?.value) || 0);
       const actual = Math.max(0, Number(document.getElementById('cls-actual-cash')?.value) || 0);
       const netCash = currentClosingSnapshot.metrics.payBreakdown.cash.net;
+      const cashRcpts = Number(currentClosingSnapshot.metrics.cashReceiptsTotal || 0);
       const cashExp = Number(currentClosingSnapshot.metrics.cashDrawerExpenses || 0);
-      const expected = round2(opening + netCash - cashExp);
+      const expected = round2(opening + netCash + cashRcpts - cashExp);
       const variance = round2(actual - expected);
 
       document.getElementById('cls-net-cash').textContent = fmtMoney(netCash);
+      const crEl = document.getElementById('cls-cash-receipts');
+      if (crEl) crEl.textContent = `+ ${fmtMoney(cashRcpts)}`;
       const ceEl = document.getElementById('cls-cash-expenses');
       if (ceEl) ceEl.textContent = `- ${fmtMoney(cashExp)}`;
       document.getElementById('cls-expected-cash').textContent = fmtMoney(expected);
@@ -9226,18 +9305,20 @@ function jsonOut(obj) {
       const snap = currentClosingSnapshot || getClosingPeriodData();
       const opening = Math.max(0, Number(document.getElementById('cls-opening-cash')?.value) || 0);
       const actual = Math.max(0, Number(document.getElementById('cls-actual-cash')?.value) || 0);
-      const expected = round2(opening + snap.metrics.payBreakdown.cash.net - Number(snap.metrics.cashDrawerExpenses || 0));
+      const cashRcpts = Number(snap.metrics.cashReceiptsTotal || 0);
+      const expected = round2(opening + snap.metrics.payBreakdown.cash.net + cashRcpts - Number(snap.metrics.cashDrawerExpenses || 0));
       const variance = round2(actual - expected);
       const now = new Date();
       return {
         id: 'cls_' + Date.now(),
-        number: isXReport ? 'X-REPORT' : formatDocNumber('Z-', appData.closings.length + 1),
+        number: isXReport ? 'X-REPORT' : getNextSeqNumber(appData.closings, 'Z-'),
         isXReport,
         closedAt: now.toISOString(),
         dateTime: getLocalDateTimeStr(now),
         periodLabel: snap.periodLabel,
         closedBy: currentUser ? currentUser.fullName : DEFAULT_ADMIN_USER.fullName,
         openingCash: opening,
+        cashReceiptsTotal: cashRcpts,
         expectedCash: expected,
         actualCash: actual,
         variance,
@@ -9253,13 +9334,14 @@ function jsonOut(obj) {
     function saveDailyClosing(openPreview) {
       if (!hasPerm('canPerformClosing')) { showToast(t('msgNoPerm'), 'error'); return; }
       const snapData = getClosingPeriodData();
+      currentClosingSnapshot = snapData;
       const rollbackSnap = JSON.stringify(appData);
       const record = buildClosingRecord(false);
       appData.closings.unshift(record);
-      // Mark all included transactions with closingId so they are NEVER double-counted
       (snapData.invs || []).forEach(x => { x.closingId = record.id; });
       (snapData.rets || []).forEach(x => { x.closingId = record.id; });
       (snapData.exps || []).forEach(x => { x.closingId = record.id; });
+      (snapData.rcpts || []).forEach(x => { x.closingId = record.id; });
       logAudit('finance', 'create', record.number, `Day Closed | Net: ${fmtMoney(record.metrics.netSales)} | Variance: ${fmtMoney(record.variance)}`);
 
       if (!saveLocalData(true)) {
@@ -9748,11 +9830,7 @@ function jsonOut(obj) {
       if (catEl) catEl.textContent = `${appData.products.length} / ${appData.customers.length}`;
       const allInvEl = document.getElementById('dash-kpi-all-invs');
       if (allInvEl) allInvEl.textContent = `${t('invoicesWord')}: ${appData.invoices.length}`;
-      const openReceivables = round2(appData.invoices.filter(i => i.paymentMethod === 'credit').reduce((s, inv) => {
-        const g = Number(inv.totals?.grandTotal || 0);
-        const p = Math.min(g, getPaidAmountForInvoice(inv.id));
-        return s + Math.max(0, g - p);
-      }, 0));
+      const openReceivables = round2(appData.invoices.filter(i => i.paymentMethod === 'credit').reduce((s, inv) => s + getInvoiceCreditBalance(inv), 0));
       const recKpi = document.getElementById('dash-kpi-receivables');
       if (recKpi) recKpi.textContent = fmtMoney(openReceivables);
       const payKpi = document.getElementById('dash-kpi-payables');
@@ -9892,16 +9970,8 @@ function jsonOut(obj) {
       const rets = appData.returns.filter(r => match(r.customer));
       const totalSales = round2(invs.reduce((s, i) => s + Number(i.totals?.grandTotal || 0), 0));
       const totalReturns = round2(rets.reduce((s, r) => s + Number(r.totals?.grandTotal || 0), 0));
-      let creditTotal = 0, creditPaid = 0;
-      invs.forEach(i => {
-        if (i.paymentMethod === 'credit') {
-          creditTotal += Number(i.totals?.grandTotal || 0);
-          creditPaid += getPaidAmountForInvoice(i.id);
-        }
-      });
-      const creditRet = rets.filter(r => r.paymentMethod === 'credit').reduce((s, r) => s + Number(r.totals?.grandTotal || 0), 0);
-      const balance = round2(Math.max(0, creditTotal - creditPaid - creditRet));
-      return { totalSales, totalReturns, totalPaid: round2(totalSales - balance), balance, invoiceCount: invs.length };
+      const balance = round2(invs.reduce((s, i) => s + getInvoiceCreditBalance(i), 0));
+      return { totalSales, totalReturns, totalPaid: round2(Math.max(0, totalSales - balance)), balance, invoiceCount: invs.length };
     }
 
     function renderCustomersTable() {
@@ -9990,9 +10060,14 @@ function jsonOut(obj) {
     }
 
     function deleteCustomerById(id) {
+      if (!hasPerm('canManageCustomers')) { showToast(t('msgNoPerm'), 'error'); return; }
+      const c = appData.customers.find(x => x.id === id);
+      if (!c) return;
       openConfirmModal(t('btnDelete'), t('confirmDelCust'), () => {
+        const snap = JSON.stringify(appData);
         appData.customers = appData.customers.filter(x => x.id !== id);
-        saveLocalData(true);
+        logAudit('sales', 'delete', c.name, 'Deleted customer');
+        if (!saveLocalData(true)) { appData = normalizeLoadedData(JSON.parse(snap)); return; }
         refreshAllViews();
         showToast(t('msgDeleted'), 'info');
       });
@@ -10062,18 +10137,7 @@ function jsonOut(obj) {
     }
 
     /* Keyboard Shortcuts: F2 = New Invoice / Barcode Focus, F9 = Save & Print */
-    document.addEventListener('keydown', (e) => {
-      const loginOpen = document.getElementById('login-overlay')?.classList.contains('open');
-      const modalOpen = document.getElementById('modal-backdrop')?.classList.contains('open');
-      if (loginOpen || modalOpen) return;
-      if (e.key === 'F2') {
-        e.preventDefault();
-        quickGoNewInvoice();
-      } else if (e.key === 'F9' && activeTab === 'invoices') {
-        e.preventDefault();
-        saveInvoice(true);
-      }
-    });
+
 
 
     /* =========================================================================
@@ -10296,9 +10360,14 @@ function jsonOut(obj) {
 
     function deleteExpenseById(id) {
       if (!hasPerm('canManageExpenses')) { showToast(t('msgNoPerm'), 'error'); return; }
+      const e = appData.expenses.find(x => x.id === id);
+      if (!e) return;
+      if (e.closingId) { showToast(t('msgInvClosedLocked'), 'error'); return; }
       openConfirmModal(t('btnDelete'), t('confirmDelExp'), () => {
+        const snap = JSON.stringify(appData);
         appData.expenses = appData.expenses.filter(x => x.id !== id);
-        saveLocalData(true);
+        logAudit('finance', 'delete', e.title, `Deleted expense (${fmtMoney(e.amount)})`);
+        if (!saveLocalData(true)) { appData = normalizeLoadedData(JSON.parse(snap)); return; }
         refreshAllViews();
         showToast(t('msgDeleted'), 'info');
       });
@@ -10310,17 +10379,39 @@ function jsonOut(obj) {
        ========================================================================= */
 
     /* --- 1. Credit Receivables & Payment Receipts --- */
+
+    function getNextSeqNumber(list, prefix) {
+      const pfx = String(prefix || '');
+      let maxNum = 0;
+      (list || []).forEach(rec => {
+        const raw = String(rec && rec.number ? rec.number : '');
+        const m = raw.match(/(\d+)$/);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (isFinite(n) && n > maxNum) maxNum = n;
+        }
+      });
+      return formatDocNumber(pfx, Math.max(maxNum + 1, (list || []).length + 1));
+    }
+
+    function getReturnedAmountForInvoice(invId) {
+      return round2((appData.returns || []).filter(r => r.originalInvoiceId === invId).reduce((s, r) => s + Number(r.totals?.grandTotal || 0), 0));
+    }
+
+    function getInvoiceCreditBalance(inv) {
+      if (!inv || inv.paymentMethod !== 'credit') return 0;
+      const grand = Number(inv.totals?.grandTotal || 0);
+      const paid = getPaidAmountForInvoice(inv.id);
+      const retAmt = getReturnedAmountForInvoice(inv.id);
+      return Math.max(0, round2(grand - retAmt - paid));
+    }
+
     function getPaidAmountForInvoice(invId) {
       return round2(appData.receipts.filter(r => r.invoiceId === invId).reduce((s, r) => s + Number(r.amount || 0), 0));
     }
 
     function getOpenCreditInvoicesCount() {
-      return appData.invoices.filter(inv => {
-        if (inv.paymentMethod !== 'credit') return false;
-        const grand = Number(inv.totals?.grandTotal || 0);
-        const paid = getPaidAmountForInvoice(inv.id);
-        return (grand - paid) > 0.01;
-      }).length;
+      return appData.invoices.filter(inv => inv.paymentMethod === 'credit' && getInvoiceCreditBalance(inv) > 0.01).length;
     }
 
     function renderReceivablesView() {
@@ -10330,20 +10421,24 @@ function jsonOut(obj) {
       const q = (document.getElementById('rec-search')?.value || '').trim().toLowerCase();
 
       const creditInvs = appData.invoices.filter(i => i.paymentMethod === 'credit');
-      let totCredit = 0, totPaid = 0, openCount = 0;
+      let totCredit = 0, totPaid = 0, totBalance = 0, openCount = 0;
       creditInvs.forEach(inv => {
         const g = Number(inv.totals?.grandTotal || 0);
-        const p = Math.min(g, getPaidAmountForInvoice(inv.id));
-        totCredit += g;
+        const ret = getReturnedAmountForInvoice(inv.id);
+        const netDue = Math.max(0, round2(g - ret));
+        const p = Math.min(netDue, getPaidAmountForInvoice(inv.id));
+        const rem = Math.max(0, round2(netDue - p));
+        totCredit += netDue;
         totPaid += p;
-        if ((g - p) > 0.01) openCount++;
+        totBalance += rem;
+        if (rem > 0.01) openCount++;
       });
 
-      document.getElementById('rec-kpi-total').textContent = fmtMoney(totCredit);
+      document.getElementById('rec-kpi-total').textContent = fmtMoney(round2(totCredit));
       document.getElementById('rec-kpi-cnt').textContent = `${t('invoicesWord')}: ${creditInvs.length}`;
-      document.getElementById('rec-kpi-paid').textContent = fmtMoney(totPaid);
+      document.getElementById('rec-kpi-paid').textContent = fmtMoney(round2(totPaid));
       document.getElementById('rec-kpi-rcpt-cnt').textContent = `${appData.receipts.length}`;
-      document.getElementById('rec-kpi-balance').textContent = fmtMoney(Math.max(0, round2(totCredit - totPaid)));
+      document.getElementById('rec-kpi-balance').textContent = fmtMoney(round2(totBalance));
       document.getElementById('rec-kpi-open').textContent = openCount;
 
       const filtered = creditInvs.filter(inv =>
@@ -10357,10 +10452,11 @@ function jsonOut(obj) {
         if (empty) empty.style.display = 'none';
         tbody.innerHTML = filtered.map(inv => {
           const grand = Number(inv.totals?.grandTotal || 0);
+          const ret = getReturnedAmountForInvoice(inv.id);
           const paid = getPaidAmountForInvoice(inv.id);
-          const remain = Math.max(0, round2(grand - paid));
+          const remain = getInvoiceCreditBalance(inv);
           const isFull = remain <= 0.01;
-          const isPart = !isFull && paid > 0.01;
+          const isPart = !isFull && (paid > 0.01 || ret > 0.01);
           const badgeCls = isFull ? 'badge-emerald' : (isPart ? 'badge-amber' : 'badge-rose');
           const badgeTxt = isFull ? t('statusPaidFull') : (isPart ? t('statusPaidPart') : t('statusUnpaid'));
           return `
@@ -10368,14 +10464,12 @@ function jsonOut(obj) {
               <td class="input-mono nowrap">${escapeHtml(inv.number)}</td>
               <td class="nowrap" style="font-size:12px; color:var(--text-muted); direction:ltr;">${escapeHtml((inv.dateTime || '').replace('T', ' '))}</td>
               <td style="font-weight:700;">${escapeHtml(inv.customer?.name || t('walkIn'))}</td>
-              <td class="text-end nowrap" style="font-weight:700;">${fmtMoney(grand)}</td>
+              <td class="text-end nowrap">${fmtMoney(grand)}${ret > 0 ? `<div style="font-size:10.5px; color:var(--rose-700);">↩ -${fmtMoney(ret)}</div>` : ''}</td>
               <td class="text-end nowrap" style="color:var(--emerald-700); font-weight:700;">${fmtMoney(paid)}</td>
-              <td class="text-end nowrap" style="color:${remain > 0 ? 'var(--rose-700)' : 'var(--emerald-700)'}; font-weight:800;">${fmtMoney(remain)}</td>
+              <td class="text-end nowrap" style="color:${isFull ? 'var(--emerald-700)' : 'var(--rose-700)'}; font-weight:800;">${fmtMoney(remain)}</td>
               <td class="text-center"><span class="badge ${badgeCls}">${badgeTxt}</span></td>
               <td class="text-center nowrap">
-                ${!isFull
-                  ? `<button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModal('${inv.id}')">${t('btnCollectPay')}</button>`
-                  : `<span style="color:var(--emerald-700); font-weight:800;">✓</span>`}
+                ${!isFull ? `<button type="button" class="btn btn-primary btn-sm" onclick="openReceiptModal('${inv.id}')">${t('btnCollectPay')}</button>` : `<button type="button" class="btn btn-secondary btn-sm" onclick="previewInvoiceById('${inv.id}')">${t('btnViewPrint')}</button>`}
               </td>
             </tr>`;
         }).join('');
@@ -10387,18 +10481,19 @@ function jsonOut(obj) {
       if (!appData.receipts.length) { rBody.innerHTML = ''; if (rEmpty) rEmpty.style.display = 'block'; return; }
       if (rEmpty) rEmpty.style.display = 'none';
       const payMap = { cash: t('payCash'), mada: t('payMada'), transfer: t('payTransfer') };
-      rBody.innerHTML = appData.receipts.map(r => `
+      rBody.innerHTML = appData.receipts.map(rc => `
         <tr>
-          <td class="input-mono nowrap" style="color:var(--emerald-700);">${escapeHtml(r.number)}</td>
-          <td class="input-mono nowrap">${escapeHtml(r.invoiceNumber || '-')}</td>
-          <td class="nowrap" style="font-size:12px; color:var(--text-muted); direction:ltr;">${escapeHtml((r.dateTime || '').replace('T', ' '))}</td>
-          <td style="font-weight:700;">${escapeHtml(r.customerName || t('walkIn'))}</td>
-          <td class="text-center"><span class="badge badge-slate">${escapeHtml(payMap[r.paymentMethod] || r.paymentMethod)}</span></td>
-          <td class="nowrap" style="font-size:12px;">${escapeHtml(r.cashierName || '-')}</td>
-          <td class="text-end nowrap" style="font-weight:800; color:var(--emerald-700);">${fmtMoney(r.amount)}</td>
+          <td class="input-mono nowrap" style="color:var(--emerald-700);">${escapeHtml(rc.number)}</td>
+          <td class="input-mono nowrap">${escapeHtml(rc.invoiceNumber)}</td>
+          <td class="nowrap" style="font-size:12px; direction:ltr;">${escapeHtml((rc.dateTime || '').replace('T', ' '))}</td>
+          <td style="font-weight:700;">${escapeHtml(rc.customerName || t('walkIn'))}</td>
+          <td class="text-center"><span class="badge badge-slate">${escapeHtml(payMap[rc.paymentMethod] || rc.paymentMethod)}</span></td>
+          <td style="font-size:12px;">${escapeHtml(rc.cashierName || '-')}</td>
+          <td class="text-end nowrap" style="font-weight:800; color:var(--emerald-700);">${fmtMoney(rc.amount)}</td>
           <td class="text-center nowrap">
             <div style="display:inline-flex; gap:5px;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="previewReceiptById('${r.id}')">${t('btnViewPrint')}</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="previewReceiptById('${rc.id}')">${t('btnViewPrint')}</button>
+              <button type="button" class="btn btn-wa btn-sm" onclick="shareDocViaWhatsAppById('receipt', '${rc.id}')">WA</button>
             </div>
           </td>
         </tr>`).join('');
@@ -10407,9 +10502,7 @@ function jsonOut(obj) {
     function openReceiptModal(invId) {
       const inv = appData.invoices.find(x => x.id === invId);
       if (!inv) return;
-      const grand = Number(inv.totals?.grandTotal || 0);
-      const paid = getPaidAmountForInvoice(inv.id);
-      const remain = Math.max(0, round2(grand - paid));
+      const remain = getInvoiceCreditBalance(inv);
       if (remain <= 0.01) return;
 
       document.getElementById('rcpt-inv-id').value = inv.id;
@@ -10430,16 +10523,15 @@ function jsonOut(obj) {
       const invId = document.getElementById('rcpt-inv-id').value;
       const inv = appData.invoices.find(x => x.id === invId);
       if (!inv) return;
-      const grand = Number(inv.totals?.grandTotal || 0);
-      const paid = getPaidAmountForInvoice(inv.id);
-      const remain = Math.max(0, round2(grand - paid));
+      const remain = getInvoiceCreditBalance(inv);
       const amt = round2(Number(document.getElementById('rcpt-amount').value) || 0);
       if (amt <= 0 || amt > remain + 0.01) { showToast(t('msgRcptAmtInvalid'), 'error'); return; }
 
+      const snap = JSON.stringify(appData);
       const now = new Date();
       const rec = {
         id: 'rcpt_' + Date.now(),
-        number: formatDocNumber('RV-', appData.receipts.length + 1),
+        number: getNextSeqNumber(appData.receipts, 'RV-'),
         invoiceId: inv.id,
         invoiceNumber: inv.number,
         customerName: inv.customer?.name || t('walkIn'),
@@ -10454,7 +10546,8 @@ function jsonOut(obj) {
         cashierName: currentUser ? currentUser.fullName : DEFAULT_ADMIN_USER.fullName
       };
       appData.receipts.unshift(rec);
-      saveLocalData(true);
+      logAudit('finance', 'create', rec.number, `Payment receipt for ${inv.number} | ${fmtMoney(amt)} (${rec.paymentMethod})`);
+      if (!saveLocalData(true)) { appData = normalizeLoadedData(JSON.parse(snap)); return; }
       closeModals();
       refreshAllViews();
       showToast(t('msgRcptSaved'), 'success');
@@ -10931,7 +11024,9 @@ function jsonOut(obj) {
       document.getElementById('wiz-inv-prefix').value = s.invoicePrefix ?? 'INV-';
       document.getElementById('wiz-admin-name').value = adminUser.fullName || '';
       document.getElementById('wiz-admin-user').value = adminUser.username || 'admin';
-      document.getElementById('wiz-admin-pin').value = adminUser.pin || '1234';
+      const wizPinEl = document.getElementById('wiz-admin-pin');
+      wizPinEl.value = adminUser.isDefaultPin ? '1234' : '';
+      wizPinEl.placeholder = adminUser.isDefaultPin ? '1234' : (lang === 'ar' ? 'اتركه فارغاً للإبقاء على الرمز الحالي' : 'Leave blank to keep current PIN');
       document.getElementById('wiz-require-login').checked = s.requireLogin !== false;
 
       document.getElementById('wiz-drv-url').value = driveCfg.url || '';
@@ -11022,9 +11117,11 @@ function jsonOut(obj) {
     async function finishSetupWizard() {
       const newPin = (document.getElementById('wiz-admin-pin').value || '').trim();
       const adminUname = (document.getElementById('wiz-admin-user').value || '').trim() || 'admin';
-      if (adminUname.toLowerCase() === 'admin' && newPin === '1234') {
+      const existingAdmin = appData.users.find(u => u.role === 'admin') || appData.users[0];
+      if (adminUname.toLowerCase() === 'admin' && (newPin === '1234' || (!newPin && existingAdmin && existingAdmin.isDefaultPin))) {
         showToast(t('msgWizChangePinReq'), 'error');
-        setWizardStep(2);
+        wizStep = 2;
+        renderWizardStep();
         document.getElementById('wiz-admin-pin')?.focus();
         return;
       }
@@ -11279,26 +11376,38 @@ function jsonOut(obj) {
       const loginOpen = document.getElementById('login-overlay')?.classList.contains('open');
       if (wizOpen || loginOpen) return;
 
+      const modalOpen = document.getElementById('modal-backdrop')?.classList.contains('open');
       if (e.key === 'Escape') {
-        const bd = document.getElementById('modal-backdrop');
-        if (bd && bd.classList.contains('open')) { closeModals(); }
+        if (modalOpen) { e.preventDefault(); closeModals(); }
         return;
       }
+      if (modalOpen) {
+        const prevOpen = document.getElementById('modal-preview')?.classList.contains('open');
+        if (prevOpen && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p') {
+          e.preventDefault();
+          triggerPrint();
+        }
+        return;
+      }
+
       if (e.key === 'F2') {
         e.preventDefault();
         if (activeTab !== 'invoices') switchTab('invoices');
         const inp = document.getElementById('inv-prod-search');
         if (inp) { inp.focus(); inp.select(); }
-      } else if (e.key === 'F4') {
-        if (activeTab === 'invoices') {
-          e.preventDefault();
-          holdCurrentInvoice();
-        }
-      } else if (e.key === 'F9') {
-        if (activeTab === 'invoices') {
-          e.preventDefault();
-          saveInvoice(true);
-        }
+      } else if (e.key === 'F4' && activeTab === 'invoices') {
+        e.preventDefault();
+        holdCurrentInvoice();
+      } else if (e.key === 'F8' && activeTab === 'invoices') {
+        e.preventDefault();
+        const cashInp = document.getElementById('inv-cash-received');
+        if (cashInp) { cashInp.focus(); cashInp.select(); }
+      } else if (e.key === 'F9' && activeTab === 'invoices') {
+        e.preventDefault();
+        saveInvoice(true);
+      } else if (e.key === 'F10' && activeTab === 'invoices') {
+        e.preventDefault();
+        saveInvoice(false);
       }
     });
 
@@ -11415,11 +11524,13 @@ function jsonOut(obj) {
       });
       appData.returns.filter(r => matchCust(r.customer)).forEach(r => {
         const amt = Number(r.totals?.grandTotal || 0);
+        const origInv = appData.invoices.find(i => i.id === r.originalInvoiceId);
+        const isCreditReturn = r.paymentMethod === 'credit' || (origInv && origInv.paymentMethod === 'credit');
         rows.push({
           date: r.dateTime || '',
           ref: r.number,
-          desc: lang === 'ar' ? `إشعار دائن / مرتجع (${r.originalInvoiceNumber || ''})` : `Credit Note / Return`,
-          debit: 0,
+          desc: lang === 'ar' ? `إشعار دائن / مرتجع (${r.originalInvoiceNumber || ''})` : `Credit Note / Return (${r.originalInvoiceNumber || ''})`,
+          debit: isCreditReturn ? 0 : amt,
           credit: amt
         });
       });
@@ -11474,14 +11585,14 @@ function jsonOut(obj) {
               </div>
             </div>
             <div class="a4-title-box quote-title">
-              <div>كشف حساب عميل</div>
-              <div style="font-size:11px; font-weight:600; opacity:0.9;">Customer Statement</div>
+              <div>${doc.partyType === 'supplier' ? 'كشف حساب مورد' : 'كشف حساب عميل'}</div>
+              <div style="font-size:11px; font-weight:600; opacity:0.9;">${doc.partyType === 'supplier' ? 'Supplier Statement' : 'Customer Statement'}</div>
             </div>
           </div>
 
           <div class="a4-meta-grid">
             <div class="a4-box">
-              <div class="a4-box-title">بيانات العميل / Customer</div>
+              <div class="a4-box-title">${doc.partyType === 'supplier' ? 'بيانات المورد / Supplier' : 'بيانات العميل / Customer'}</div>
               <div class="a4-kv"><span>الاسم:</span><strong>${escapeHtml(c.name || '-')}</strong></div>
               <div class="a4-kv"><span>الجوال:</span><span>${escapeHtml(c.phone || '-')}</span></div>
               <div class="a4-kv"><span>الرقم الضريبي:</span><span class="input-mono">${escapeHtml(c.vat || '-')}</span></div>
@@ -11651,7 +11762,7 @@ function jsonOut(obj) {
       const supObj = (appData.suppliers || []).find(x => x.id === supId);
       const pay = document.getElementById('pur-payment')?.value || 'cash';
       const autoStock = document.getElementById('pur-auto-stock')?.checked !== false;
-      const purNum = (document.getElementById('pur-number')?.value || '').trim() || formatDocNumber('PUR-', (appData.purchases?.length || 0) + 1);
+      const purNum = (document.getElementById('pur-number')?.value || '').trim() || getNextSeqNumber(appData.purchases, 'PUR-');
 
       const snap = JSON.stringify(appData);
       const rec = {
@@ -11692,10 +11803,32 @@ function jsonOut(obj) {
     }
 
     function markPurchasePaid(purId) {
+      if (!hasPerm('canManagePurchases') && !hasPerm('canManageSuppliers')) { showToast(t('msgNoPerm'), 'error'); return; }
       const p = (appData.purchases || []).find(x => x.id === purId);
-      if (!p) return;
+      if (!p || p.paid) return;
+      const snap = JSON.stringify(appData);
+      const retForPur = round2((appData.purchaseReturns || []).filter(r => r.purchaseId === p.id).reduce((s, r) => s + Number(r.total || 0), 0));
+      const payAmt = Math.max(0, round2(Number(p.totals?.grandTotal || 0) - retForPur));
       p.paid = true;
-      saveLocalData(true);
+      p.paidByVoucher = true;
+      if (payAmt > 0) {
+        if (!Array.isArray(appData.supplierPayments)) appData.supplierPayments = [];
+        const pv = {
+          id: 'spay_' + Date.now(),
+          number: getNextSeqNumber(appData.supplierPayments, 'PV-'),
+          date: getLocalDateStr(),
+          purchaseId: p.id,
+          supplierId: p.supplierId || '',
+          supplierName: p.supplierName || t('walkInSupplier'),
+          amount: payAmt,
+          method: 'cash',
+          notes: `${p.number}`,
+          by: currentUser ? currentUser.fullName : 'Admin'
+        };
+        appData.supplierPayments.unshift(pv);
+        logAudit('finance', 'create', pv.number, `Marked purchase ${p.number} paid (${fmtMoney(payAmt)})`);
+      }
+      if (!saveLocalData(true)) { appData = normalizeLoadedData(JSON.parse(snap)); return; }
       refreshAllViews();
       showToast(t('msgSaved'), 'success');
     }
@@ -11787,9 +11920,14 @@ function jsonOut(obj) {
     }
 
     function deleteSupplierById(id) {
+      if (!hasPerm('canManageSuppliers') && !hasPerm('canManagePurchases')) { showToast(t('msgNoPerm'), 'error'); return; }
+      const s = (appData.suppliers || []).find(x => x.id === id);
+      if (!s) return;
       openConfirmModal(t('btnDelete'), t('confirmDelCust'), () => {
+        const snap = JSON.stringify(appData);
         appData.suppliers = (appData.suppliers || []).filter(x => x.id !== id);
-        saveLocalData(true);
+        logAudit('inventory', 'delete', s.name, 'Deleted supplier');
+        if (!saveLocalData(true)) { appData = normalizeLoadedData(JSON.parse(snap)); return; }
         refreshAllViews();
         showToast(t('msgDeleted'), 'info');
       });
@@ -11801,7 +11939,11 @@ function jsonOut(obj) {
       const pays = (appData.supplierPayments || []).filter(p => p.supplierId === supId);
       const totalPurchases = round2(purs.reduce((s, p) => s + Number(p.totals?.grandTotal || 0), 0));
       const totalReturns = round2(purRets.reduce((s, r) => s + Number(r.total || 0), 0));
-      const paidDirectly = round2(purs.filter(p => p.paid).reduce((s, p) => s + Number(p.totals?.grandTotal || 0), 0));
+      // Direct cash/transfer purchases are paid at purchase time; credit purchases are settled via supplierPayments vouchers (or legacy p.paid without voucher)
+      const paidDirectly = round2(purs.filter(p => {
+        if (p.paymentMethod !== 'credit') return true;
+        return Boolean(p.paid && !p.paidByVoucher && !pays.some(v => v.purchaseId === p.id));
+      }).reduce((s, p) => s + Number(p.totals?.grandTotal || 0), 0));
       const paidVouchers = round2(pays.reduce((s, p) => s + Number(p.amount || 0), 0));
       const totalPaid = round2(paidDirectly + paidVouchers);
       const balance = round2(Math.max(0, totalPurchases - totalReturns - totalPaid));
@@ -12024,7 +12166,7 @@ function jsonOut(obj) {
       if (!keys.length) { showToast(t('msgStEmpty'), 'error'); return; }
       openConfirmModal(t('stApplyBtn'), lang === 'ar' ? `سيتم تحديث أرصدة ${keys.length} منتج وتسجيل جلسة جرد رسمية. هل تريد المتابعة؟` : `Update stock for ${keys.length} counted products and save audit session?`, () => {
         const snap = JSON.stringify(appData);
-        const auditNum = formatDocNumber('AUD-', (appData.stockAudits?.length || 0) + 1);
+        const auditNum = getNextSeqNumber(appData.stockAudits, 'AUD-');
         const rows = [];
         let shortQty = 0, overQty = 0, totCostDiff = 0;
 
@@ -12295,6 +12437,7 @@ function jsonOut(obj) {
     }
 
     function saveSupplierPayModal() {
+      if (!hasPerm('canManageSuppliers') && !hasPerm('canManagePurchases')) { showToast(t('msgNoPerm'), 'error'); return; }
       const supId = document.getElementById('sp-sup-id').value;
       const s = (appData.suppliers || []).find(x => x.id === supId);
       if (!s) return;
@@ -12304,7 +12447,7 @@ function jsonOut(obj) {
       if (!Array.isArray(appData.supplierPayments)) appData.supplierPayments = [];
       const rec = {
         id: 'spay_' + Date.now(),
-        number: formatDocNumber('PV-', appData.supplierPayments.length + 1),
+        number: getNextSeqNumber(appData.supplierPayments, 'PV-'),
         date: getLocalDateStr(),
         supplierId: s.id,
         supplierName: s.name,
@@ -12315,7 +12458,9 @@ function jsonOut(obj) {
       };
       appData.supplierPayments.unshift(rec);
       if (computeSupplierStats(s.id).balance <= 0.01) {
-        (appData.purchases || []).forEach(p => { if (p.supplierId === s.id) p.paid = true; });
+        (appData.purchases || []).forEach(p => {
+          if (p.supplierId === s.id && !p.paid) { p.paid = true; p.paidByVoucher = true; }
+        });
       }
       logAudit('finance', 'create', rec.number, `Supplier payment to ${s.name}: ${fmtMoney(amt)}`);
       if (!saveLocalData(true)) { appData = normalizeLoadedData(JSON.parse(snap)); return; }
@@ -12324,25 +12469,46 @@ function jsonOut(obj) {
       showToast(t('msgSaved'), 'success');
     }
 
+    function getReturnedQtyMapForPurchase(purId) {
+      const map = {};
+      (appData.purchaseReturns || []).filter(r => r.purchaseId === purId).forEach(r => {
+        (r.items || []).forEach(it => {
+          const k = String(it.idx ?? it.productId ?? it.name);
+          map[k] = round2((map[k] || 0) + Number(it.retQty || it.qty || 0));
+        });
+      });
+      return map;
+    }
+
     function openPurchaseReturnModal(purId) {
       if (!hasPerm('canManagePurchases')) { showToast(t('msgNoPerm'), 'error'); return; }
       const pur = (appData.purchases || []).find(x => x.id === purId);
       if (!pur) return;
+      const prevMap = getReturnedQtyMapForPurchase(pur.id);
       _activePurRetDraft = {
         pur,
-        rows: (pur.items || []).map((it, idx) => ({
-          idx, productId: it.productId, name: it.nameAr || it.nameEn || 'Item',
-          boughtQty: Number(it.qty || 0), unitPrice: Number(it.unitPrice || 0), retQty: 0
-        }))
+        rows: (pur.items || []).map((it, idx) => {
+          const bought = Number(it.qty || 0);
+          const prevRet = Number(prevMap[String(idx)] || 0);
+          const rem = Math.max(0, round2(bought - prevRet));
+          return {
+            idx, productId: it.productId, name: it.nameAr || it.nameEn || 'Item',
+            boughtQty: bought, prevRet, maxRet: rem, unitPrice: Number(it.unitPrice || 0), retQty: 0
+          };
+        })
       };
+      if (!_activePurRetDraft.rows.some(r => r.maxRet > 0)) {
+        showToast(t('msgAlreadyReturned'), 'info');
+        return;
+      }
       document.getElementById('pr-pur-id').value = pur.id;
       document.getElementById('pr-summary').innerHTML = `<strong>${escapeHtml(pur.number)}</strong> — ${escapeHtml(pur.supplierName)} (${escapeHtml(pur.date)})`;
       document.getElementById('pr-reason').value = '';
       document.getElementById('pr-items-body').innerHTML = _activePurRetDraft.rows.map((r, i) => `
         <tr>
-          <td style="font-weight:700;">${escapeHtml(r.name)}</td>
-          <td class="text-center">${r.boughtQty}</td>
-          <td class="text-center"><input type="number" class="qty-input" min="0" max="${r.boughtQty}" step="any" value="0" oninput="updatePurRetRowQty(${i}, this.value)" /></td>
+          <td style="font-weight:700;">${escapeHtml(r.name)}${r.prevRet > 0 ? `<div style="font-size:10.5px; color:var(--rose-700);">${t('prevRetCol')}: ${r.prevRet}</div>` : ''}</td>
+          <td class="text-center">${r.maxRet} <small style="color:var(--text-light);">/ ${r.boughtQty}</small></td>
+          <td class="text-center"><input type="number" class="qty-input" min="0" max="${r.maxRet}" step="any" value="0" ${r.maxRet <= 0 ? 'disabled' : ''} oninput="updatePurRetRowQty(${i}, this.value)" /></td>
           <td class="text-end nowrap" id="pr-row-val-${i}">0.00</td>
         </tr>`).join('');
       document.getElementById('pr-total-lbl').textContent = fmtMoney(0);
@@ -12352,7 +12518,7 @@ function jsonOut(obj) {
     function updatePurRetRowQty(idx, val) {
       if (!_activePurRetDraft || !_activePurRetDraft.rows[idx]) return;
       const r = _activePurRetDraft.rows[idx];
-      r.retQty = Math.min(r.boughtQty, Math.max(0, Number(val) || 0));
+      r.retQty = Math.min(r.maxRet, Math.max(0, Number(val) || 0));
       const cell = document.getElementById(`pr-row-val-${idx}`);
       if (cell) cell.textContent = fmtMoney(r.retQty * r.unitPrice);
       const calc = computeTotals(_activePurRetDraft.rows.map(x => ({ qty: x.retQty, unitPrice: x.unitPrice })), 0, 'fixed', _activePurRetDraft.pur.priceMode || 'exclusive', appData.settings.vatRate);
@@ -12366,12 +12532,20 @@ function jsonOut(obj) {
       const sel = _activePurRetDraft.rows.filter(r => r.retQty > 0);
       if (!sel.length) { showToast(t('msgSelectReturnQty'), 'error'); return; }
       const pur = _activePurRetDraft.pur;
+      const livePrev = getReturnedQtyMapForPurchase(pur.id);
+      for (const r of sel) {
+        const maxAllowed = Math.max(0, round2(r.boughtQty - Number(livePrev[String(r.idx)] || 0)));
+        if (r.retQty > maxAllowed + 0.0001) {
+          showToast(t('msgPurOverReturn'), 'error');
+          return;
+        }
+      }
       const calc = computeTotals(sel.map(x => ({ qty: x.retQty, unitPrice: x.unitPrice })), 0, 'fixed', pur.priceMode || 'exclusive', appData.settings.vatRate);
       const snap = JSON.stringify(appData);
       if (!Array.isArray(appData.purchaseReturns)) appData.purchaseReturns = [];
       const rec = {
         id: 'pret_' + Date.now(),
-        number: formatDocNumber('PRET-', appData.purchaseReturns.length + 1),
+        number: getNextSeqNumber(appData.purchaseReturns, 'PRET-'),
         date: getLocalDateStr(),
         purchaseId: pur.id,
         purchaseNumber: pur.number,
@@ -12399,20 +12573,22 @@ function jsonOut(obj) {
     function openSupplierStatement(supId) {
       const sup = (appData.suppliers || []).find(s => s.id === supId);
       if (!sup) return;
+      const pays = (appData.supplierPayments || []).filter(p => p.supplierId === sup.id);
       const rows = [];
       (appData.purchases || []).filter(p => p.supplierId === sup.id).forEach(p => {
         const amt = Number(p.totals?.grandTotal || 0);
+        const directPaid = (p.paymentMethod !== 'credit') || Boolean(p.paid && !p.paidByVoucher && !pays.some(v => v.purchaseId === p.id));
         rows.push({
           date: p.date || '', ref: p.number,
           desc: lang === 'ar' ? `فاتورة مشتريات (${p.paymentMethod === 'credit' ? 'آجل' : 'مدفوعة'})` : `Purchase Invoice (${p.paymentMethod})`,
-          debit: amt, credit: p.paid ? amt : 0
+          debit: amt, credit: directPaid ? amt : 0
         });
       });
       (appData.purchaseReturns || []).filter(r => r.supplierId === sup.id).forEach(r => {
-        rows.push({ date: r.date || '', ref: r.number, desc: lang === 'ar' ? `مرتجع مشتريات (${r.purchaseNumber})` : `Purchase Return`, debit: 0, credit: Number(r.total || 0) });
+        rows.push({ date: r.date || '', ref: r.number, desc: lang === 'ar' ? `مرتجع مشتريات (${r.purchaseNumber})` : `Purchase Return (${r.purchaseNumber})`, debit: 0, credit: Number(r.total || 0) });
       });
-      (appData.supplierPayments || []).filter(p => p.supplierId === sup.id).forEach(p => {
-        rows.push({ date: p.date || '', ref: p.number, desc: lang === 'ar' ? `سند صرف لمورد (${p.method})` : `Supplier Payment`, debit: 0, credit: Number(p.amount || 0) });
+      pays.forEach(p => {
+        rows.push({ date: p.date || '', ref: p.number, desc: lang === 'ar' ? `سند صرف لمورد (${p.method})` : `Supplier Payment (${p.method})`, debit: 0, credit: Number(p.amount || 0) });
       });
       rows.sort((a, b) => String(a.date).localeCompare(String(b.date)));
       let running = 0, totalDebit = 0, totalCredit = 0;
@@ -12424,9 +12600,10 @@ function jsonOut(obj) {
       });
       openPrintPreview({
         number: 'SUP-STMT-' + getLocalDateStr(),
-        date: formatReadableDateTime(new Date().toISOString()),
+        partyType: 'supplier',
+        generatedAt: formatReadableDateTime(new Date().toISOString()),
         customer: { name: sup.name, phone: sup.phone || '', vat: sup.vat || '' },
-        rows, totalDebit, totalCredit, balance: running
+        rows, totalDebit, totalCredit, netBalance: running
       }, 'statement');
     }
 
@@ -12967,6 +13144,9 @@ function jsonOut(obj) {
         if (gasBlock) gasBlock.textContent = GAS_REFERENCE_CODE;
         initTheme();
         loadAllFromStorage();
+        if (appData.settings.setupCompleted) {
+          initAuthOnStartup();
+        }
         resetInvoiceForm();
         resetQuoteForm();
         resetPurchaseForm();
@@ -12977,12 +13157,11 @@ function jsonOut(obj) {
         if (!appData.settings.setupCompleted) {
           openSetupWizard();
         } else {
-          initAuthOnStartup();
           autoPullFromDriveOnStartup();
         }
       } catch (err) {
         console.error('Fatal startup error:', err);
-        showToast('Startup recovery triggered', 'error');
+        showToast('Startup error: ' + (err && err.message ? err.message : String(err)), 'error');
       }
     });
   </script>
