@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام طباعة وسجل حسابات العملاء A4 | Account Printer &amp; History</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo (Arabic), Inter (English), JetBrains Mono (Clear 0/O & 1/l/I) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            ar: ['Cairo', 'sans-serif'],
+            en: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'Consolas', '"Courier New"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       BASE TYPOGRAPHY & SCREEN STYLES
+       ===================================================================== */
+    html[lang="ar"] body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+    html[lang="en"] body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* High-clarity Monospace for Emails, Passwords & Serials (slashed zero) */
+    .font-mono-code {
+      font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+      font-variant-numeric: slashed-zero;
+      letter-spacing: 0.03em;
+    }
+
+    /* Dedicated Print Root: Always Hidden on Screen */
+    #printRoot {
+      display: none;
+    }
+
+    /* Screen Preview Wrapper (Zero horizontal scroll) */
+    .a4-preview-wrapper {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Single-Page A4 Visual Presentation on Screen */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 296mm;
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.08);
+      border-radius: 6px;
+      padding: 12mm 14mm;
+      box-sizing: border-box;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    /* Crisp Print Tables */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .info-table th,
+    .info-table td {
+      border: 1.5px solid #94a3b8;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* =====================================================================
+       ROCK-SOLID SINGLE-PAGE A4 PRINT ENGINE (STRICTLY 1 OF 1 PAGE)
+       ===================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html, body {
+        width: 210mm !important;
+        height: 296mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      /* Completely hide the entire interactive web app */
+      #appShell {
+        display: none !important;
+      }
+
+      /* Print ONLY the dedicated clean print root on strictly 1 page */
+      #printRoot {
+        display: block !important;
+        width: 210mm !important;
+        height: 296mm !important;
+        max-height: 296mm !important;
+        overflow: hidden !important;
+        padding: 12mm 14mm !important;
+        box-sizing: border-box !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+
+      #printRoot .account-card {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP-LEVEL CHILD 1: INTERACTIVE APP SHELL (HIDDEN ON PRINT)
+       ======================================================================= -->
+  <div id="appShell" class="min-h-screen flex flex-col">
+
+    <!-- Toast Notifications Container (No browser alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 z-50 flex flex-col gap-2 pointer-events-none" style="inset-inline-end: 1.25rem;"></div>
+
+    <!-- Clean In-App Confirmation Modal (Used for Delete & Clear actions) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+      <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-5 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h3 id="modal-title" class="text-base font-extrabold text-slate-900"></h3>
+            <p id="modal-message" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="modal-cancel-btn" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition"></button>
+          <button type="button" id="modal-confirm-btn" onclick="executeConfirmAction()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-sm transition"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Header & Navigation Tabs -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-slate-800">
+      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4a1 1 0 011-1h10a1 1 0 011 1v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6v-7z" />
+            </svg>
+          </div>
+          <div>
+            <h1 id="ui-app-title" class="text-base sm:text-lg font-extrabold leading-tight">طباعة وسجل حسابات العملاء (A4)</h1>
+            <p id="ui-app-subtitle" class="text-xs text-slate-300">حسابات البريد الإلكتروني، PlayStation، Xbox، والكاميرات</p>
+          </div>
+        </div>
+
+        <!-- Center Navigation Tabs -->
+        <nav class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700" role="tablist">
+          <button type="button" id="tab-btn-create" onclick="switchTab('create')" role="tab" class="px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span id="ui-tab-create">إنشاء وطباعة</span>
+          </button>
+          <button type="button" id="tab-btn-history" onclick="switchTab('history')" role="tab" class="px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="ui-tab-history">سجل الحسابات</span>
+            <span id="history-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono-code font-extrabold bg-emerald-500 text-slate-950">0</span>
+          </button>
+        </nav>
+
+        <!-- UI Language Switcher -->
+        <div class="inline-flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700" role="group" aria-label="Language Switcher">
+          <button type="button" id="btn-lang-ar" onclick="setUILanguage('ar')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+            العربية
+          </button>
+          <button type="button" id="btn-lang-en" onclick="setUILanguage('en')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+            English
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         TAB 1: CREATE & PRINT WORKSPACE
+         ===================================================================== -->
+    <main id="tab-panel-create" class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- FORM CONTROLS COLUMN -->
+      <section class="lg:col-span-5 space-y-4">
+
+        <!-- Edit Mode Banner (Visible when editing an existing history record) -->
+        <div id="edit-mode-banner" class="hidden rounded-2xl bg-amber-50 border-2 border-amber-400 p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+          <div class="flex items-center gap-2 text-amber-900 text-xs sm:text-sm font-extrabold">
+            <svg class="w-5 h-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span id="ui-edit-banner-text">وضع التعديل: جاري تعديل حساب محفوظ في السجل</span>
+          </div>
+          <button type="button" onclick="resetAccountForm()" class="px-3 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-bold transition">
+            <span id="ui-btn-cancel-edit">إلغاء التعديل / حساب جديد</span>
+          </button>
+        </div>
+
+        <!-- 1. Collapsible Shop Settings (Auto-saved in localStorage) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <button type="button" onclick="toggleShopSettings()" class="w-full px-4 py-3.5 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition text-start">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.5-5h15L21 9M3 9h18M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9M9 20v-6h6v6" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <h2 id="ui-shop-heading" class="text-sm font-bold text-slate-800 truncate">بيانات المحل / المتجر (تُحفظ تلقائياً)</h2>
+                <p id="shop-summary-text" class="text-xs text-slate-500 truncate"></p>
+              </div>
+            </div>
+            <svg id="shop-chevron" class="w-5 h-5 text-slate-500 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="shop-settings-body" class="hidden p-4 border-t border-slate-200 space-y-3 bg-white">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label id="ui-lbl-shop-name" for="shopName" class="block text-xs font-bold text-slate-700 mb-1">اسم المحل / المتجر</label>
+                <input type="text" id="shopName" oninput="saveShopSettings()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
+              </div>
+              <div>
+                <label id="ui-lbl-shop-phone" for="shopPhone" class="block text-xs font-bold text-slate-700 mb-1">رقم التواصل / واتساب</label>
+                <input type="text" id="shopPhone" dir="ltr" oninput="saveShopSettings()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-mono-code text-left" />
+              </div>
+            </div>
+            <div>
+              <label id="ui-lbl-shop-tagline" for="shopTagline" class="block text-xs font-bold text-slate-700 mb-1">وصف مختصر / شعار المحل (اختياري)</label>
+              <input type="text" id="shopTagline" oninput="saveShopSettings()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm" />
+            </div>
+            <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+              <input type="checkbox" id="showDateToggle" checked onchange="saveShopSettings()" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <span id="ui-lbl-show-date" class="text-xs font-bold text-slate-700">إظهار تاريخ الإنشاء في الورقة المطبوعة</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. Print Sheet Language Selector -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <label id="ui-lbl-print-lang" for="printLang" class="block text-xs font-bold text-slate-700 mb-1.5">لغة الورقة المطبوعة (A4)</label>
+          <select id="printLang" onchange="renderPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold">
+            <option value="both" id="opt-lang-both" selected>ثنائي اللغة (عربي + English)</option>
+            <option value="ar" id="opt-lang-ar">عربي فقط</option>
+            <option value="en" id="opt-lang-en">إنجليزي فقط (English Only)</option>
+          </select>
+        </div>
+
+        <!-- 3. Customer Info Section -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">1</span>
+            <span id="ui-sec-customer">بيانات العميل</span>
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="ui-lbl-customer-name" for="customerName" class="block text-xs font-bold text-slate-700 mb-1">اسم العميل</label>
+              <input type="text" id="customerName" oninput="renderPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-slate-50 focus:bg-white" />
+            </div>
+            <div>
+              <label id="ui-lbl-customer-phone" for="customerPhone" class="block text-xs font-bold text-slate-700 mb-1">رقم تليفون العميل</label>
+              <input type="tel" id="customerPhone" dir="ltr" oninput="renderPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono-code text-left bg-slate-50 focus:bg-white" />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
+            <input type="checkbox" id="showCustomerOnPrint" checked onchange="renderPreview()" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <span id="ui-lbl-show-customer" class="text-xs font-bold text-slate-700">إظهار بيانات العميل في الورقة المطبوعة</span>
+          </label>
+        </div>
+
+        <!-- 4. Email Provider Selector -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">2</span>
+            <span id="ui-sec-provider">مزود البريد الإلكتروني</span>
+          </h2>
+
+          <div id="provider-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+          <div id="custom-provider-wrap" class="hidden pt-1">
+            <input type="text" id="customProviderInput" oninput="renderPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- 5. Linked Services Multi-Select -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">3</span>
+            <span id="ui-sec-services">الخدمات والحسابات المرتبطة (اختيار متعدد)</span>
+          </h2>
+
+          <div id="services-grid" class="flex flex-wrap gap-2"></div>
+
+          <div id="custom-service-wrap" class="hidden pt-1">
+            <input type="text" id="customServiceInput" oninput="renderPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+          </div>
+        </div>
+
+        <!-- 6. Primary Email Credentials -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3.5">
+          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-bold shrink-0">4</span>
+            <span id="ui-sec-credentials">بيانات البريد الإلكتروني الأساسية</span>
+          </h2>
+
+          <div>
+            <label id="ui-lbl-email" for="emailAddress" class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+            <input type="email" id="emailAddress" dir="ltr" oninput="renderPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-mono-code text-left bg-slate-50 focus:bg-white" />
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label id="ui-lbl-password" for="emailPassword" class="text-xs font-bold text-slate-700">الرقم السري للبريد</label>
+              <button type="button" onclick="generatePasswordFor('emailPassword')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span id="ui-btn-gen-pass">توليد رقم سري قوي</span>
+              </button>
+            </div>
+            <div class="relative flex items-center">
+              <input type="text" id="emailPassword" dir="ltr" oninput="renderPreview()" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-mono-code text-left bg-slate-50 focus:bg-white" />
+              <button type="button" id="btn-toggle-pass-vis" onclick="toggleMainPasswordVisibility()" class="absolute right-2.5 p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition" aria-label="Toggle Password Visibility"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. Additional Service Passwords (Dynamic List) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-amber-100 text-amber-800 flex items-center justify-center text-xs font-bold shrink-0">5</span>
+            <span id="ui-sec-extra-pass">رقم سري مختلف لخدمة أخرى (اختياري)</span>
+          </h2>
+          <p id="ui-desc-extra-pass" class="text-xs text-slate-500"></p>
+
+          <datalist id="service-name-suggestions">
+            <option value="PlayStation (PSN)"></option>
+            <option value="Xbox"></option>
+            <option value="Security Cameras / DVR"></option>
+            <option value="Steam"></option>
+            <option value="Nintendo"></option>
+            <option value="Apple ID"></option>
+            <option value="Epic Games"></option>
+            <option value="2FA / PIN"></option>
+          </datalist>
+
+          <div id="extra-passwords-list" class="space-y-3"></div>
+
+          <button type="button" onclick="addExtraPasswordRow()" class="w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-indigo-500 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <span id="ui-btn-add-extra-pass">+ إضافة رقم سري لخدمة أخرى</span>
+          </button>
+        </div>
+
+        <!-- 8. Device & Serial Number Section -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0">6</span>
+            <span id="ui-sec-serial">الرقم التسلسلي للجهاز (Serial Number)</span>
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-5">
+              <label id="ui-lbl-serial-device" for="serialLabel" class="block text-xs font-bold text-slate-700 mb-1">نوع الجهاز</label>
+              <input type="text" id="serialLabel" oninput="renderPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-slate-50 focus:bg-white" />
+            </div>
+            <div class="sm:col-span-7">
+              <label id="ui-lbl-serial-num" for="serialNumber" class="block text-xs font-bold text-slate-700 mb-1">الرقم التسلسلي (Serial Number)</label>
+              <input type="text" id="serialNumber" dir="ltr" oninput="this.value = this.value.toUpperCase(); renderPreview();" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono-code uppercase text-left bg-slate-50 focus:bg-white" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            <span id="ui-lbl-quick-pick" class="text-[11px] text-slate-500 font-semibold">اختيار سريع:</span>
+            <button type="button" onclick="setSerialLabel('PS5')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">PS5</button>
+            <button type="button" onclick="setSerialLabel('PS4')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">PS4</button>
+            <button type="button" onclick="setSerialLabel('Xbox Series X')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">Xbox Series X</button>
+            <button type="button" onclick="setSerialLabel('DVR / NVR')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">DVR/NVR</button>
+            <button type="button" onclick="setSerialLabel('Camera')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">Camera</button>
+            <button type="button" onclick="setSerialLabel('Nintendo Switch')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 transition">Switch</button>
+          </div>
+        </div>
+
+        <!-- 9. Notes & Date -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+          <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0">7</span>
+            <span id="ui-sec-notes">الملاحظات والتاريخ (اختياري)</span>
+          </h2>
+
+          <div>
+            <label id="ui-lbl-date" for="createdDate" class="block text-xs font-bold text-slate-700 mb-1">تاريخ الإنشاء</label>
+            <input type="date" id="createdDate" dir="ltr" onchange="renderPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono-code" />
+          </div>
+
+          <div>
+            <label id="ui-lbl-notes" for="extraNotes" class="block text-xs font-bold text-slate-700 mb-1">ملاحظات / بريد الاسترداد / تاريخ الميلاد</label>
+            <textarea id="extraNotes" rows="2" oninput="renderPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm resize-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="space-y-2.5 pt-1 pb-6">
+          <button type="button" onclick="handleSaveAndPrint()" class="w-full py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span id="ui-btn-save-print">حفظ وطباعة (A4)</span>
+          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="handleSaveOnly()" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span id="ui-btn-save-only">حفظ في السجل فقط</span>
+            </button>
+
+            <button type="button" onclick="resetAccountForm()" class="py-3 px-4 rounded-2xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span id="ui-btn-clear">حساب جديد (تفريغ)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE A4 PREVIEW COLUMN -->
+      <section class="lg:col-span-7 lg:sticky lg:top-20">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h2 id="ui-preview-title" class="text-sm font-extrabold text-slate-700">معاينة حية لورقة العميل (A4)</h2>
+          </div>
+          <span class="text-xs font-semibold text-slate-500 bg-white px-2.5 py-1 rounded-full border border-slate-200 font-mono-code">
+            A4 • 1 Page Only
+          </span>
+        </div>
+
+        <div id="a4-preview-wrapper" class="a4-preview-wrapper pb-8">
+          <div id="preview-sheet-host"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================================================
+         TAB 2: ACCOUNTS HISTORY / ARCHIVE WORKSPACE
+         ===================================================================== -->
+    <main id="tab-panel-history" class="hidden flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+      <!-- Stats Summary Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <div id="ui-stat-total-lbl" class="text-xs font-bold text-slate-500">إجمالي الحسابات المحفوظة</div>
+            <div id="stat-total-count" class="text-2xl font-extrabold font-mono-code text-slate-900 mt-1">0</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <div id="ui-stat-today-lbl" class="text-xs font-bold text-slate-500">حسابات اليوم</div>
+            <div id="stat-today-count" class="text-2xl font-extrabold font-mono-code text-emerald-700 mt-1">0</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <div id="ui-stat-filtered-lbl" class="text-xs font-bold text-slate-500">نتائج البحث الحالية</div>
+            <div id="stat-filtered-count" class="text-2xl font-extrabold font-mono-code text-amber-700 mt-1">0</div>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search, Filters & Backup Controls Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- Instant Search -->
+          <div class="md:col-span-6 relative">
+            <input type="text" id="history-search" oninput="renderHistoryList()" class="w-full ps-10 pe-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm" />
+            <svg class="w-4 h-4 text-slate-400 absolute top-1/2 -translate-y-1/2" style="inset-inline-start: 0.85rem;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+
+          <!-- Provider Filter -->
+          <div class="md:col-span-3">
+            <select id="history-filter-provider" onchange="renderHistoryList()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold"></select>
+          </div>
+
+          <!-- Service Filter -->
+          <div class="md:col-span-3">
+            <select id="history-filter-service" onchange="renderHistoryList()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-semibold"></select>
+          </div>
+        </div>
+
+        <!-- Backup & Restore Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportHistoryJSON()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span id="ui-btn-export-json">تصدير نسخة احتياطية (JSON)</span>
+            </button>
+
+            <button type="button" onclick="exportHistoryCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span id="ui-btn-export-csv">تصدير Excel (CSV)</span>
+            </button>
+
+            <label class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span id="ui-btn-import-json">استيراد نسخة (JSON)</span>
+              <input type="file" id="import-json-input" accept=".json,application/json" onchange="importHistoryJSON(event)" class="hidden" />
+            </label>
+          </div>
+
+          <button type="button" id="btn-clear-all-history" onclick="requestClearAllHistory()" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span id="ui-btn-clear-history">مسح السجل بالكامل</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- History Records Container -->
+      <div id="history-list-container" class="space-y-3.5 pb-10"></div>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       TOP-LEVEL CHILD 2: DEDICATED PRINT ROOT (HIDDEN ON SCREEN, STRICT 1-PAGE)
+       ======================================================================= -->
+  <div id="printRoot"></div>
+
+  <script>
+    /* =========================================================================
+       BILINGUAL DICTIONARY (ARABIC & ENGLISH)
+       ========================================================================= */
+    const I18N = {
+      ar: {
+        pageTitle: 'نظام طباعة وسجل حسابات العملاء A4',
+        appTitle: 'طباعة وسجل حسابات العملاء (A4)',
+        appSubtitle: 'حسابات البريد الإلكتروني، PlayStation، Xbox، والكاميرات',
+        tabCreate: 'إنشاء وطباعة',
+        tabHistory: 'سجل الحسابات',
+
+        editBannerText: 'وضع التعديل: جاري تعديل حساب محفوظ في السجل',
+        btnCancelEdit: 'إلغاء التعديل / حساب جديد',
+
+        shopHeading: 'بيانات المحل / المتجر (تُحفظ تلقائياً)',
+        shopSummaryEmpty: 'اضغط لإضافة اسم المحل ورقم التواصل في ترويسة الورقة',
+        lblShopName: 'اسم المحل / المتجر',
+        phShopName: 'مثال: مركز الألعاب والبرمجة',
+        lblShopPhone: 'رقم التواصل / واتساب',
+        phShopPhone: '05XXXXXXXX',
+        lblShopTagline: 'وصف مختصر / شعار المحل (اختياري)',
+        phShopTagline: 'مثال: برمجة أجهزة الألعاب وكاميرات المراقبة',
+        lblShowDate: 'إظهار تاريخ الإنشاء في الورقة المطبوعة',
+
+        lblPrintLang: 'لغة الورقة المطبوعة (A4)',
+        optLangBoth: 'ثنائي اللغة (عربي + English)',
+        optLangAr: 'عربي فقط',
+        optLangEn: 'إنجليزي فقط (English Only)',
+
+        secCustomer: 'بيانات العميل',
+        lblCustomerName: 'اسم العميل',
+        phCustomerName: 'مثال: أحمد محمد',
+        lblCustomerPhone: 'رقم تليفون العميل',
+        phCustomerPhone: '05XXXXXXXX / +201XXXXXXXXX',
+        lblShowCustomer: 'إظهار بيانات العميل في الورقة المطبوعة',
+
+        secProvider: 'مزود البريد الإلكتروني',
+        phCustomProvider: 'اكتب اسم مزود البريد (مثال: ProtonMail, Zoho...)',
+
+        secServices: 'الخدمات والحسابات المرتبطة (اختيار متعدد)',
+        phCustomService: 'اكتب اسم الخدمة الأخرى (مثال: Hik-Connect, Netflix...)',
+
+        secCredentials: 'بيانات البريد الإلكتروني الأساسية',
+        lblEmail: 'البريد الإلكتروني (Email)',
+        phEmail: 'example@outlook.com',
+        lblPassword: 'الرقم السري للبريد (Password)',
+        phPassword: 'P@ssw0rd2026',
+        btnGenPass: 'توليد رقم سري قوي',
+        tooltipShowPass: 'إظهار الرقم السري',
+        tooltipHidePass: 'إخفاء الرقم السري',
+
+        secExtraPass: 'رقم سري مختلف لخدمة أخرى (اختياري)',
+        descExtraPass: 'في حال كان الرقم السري لحساب PlayStation أو Xbox أو الكاميرات مختلفاً عن البريد. يختفي القسم تلقائياً في الطباعة إذا تُرك فارغاً.',
+        btnAddExtraPass: '+ إضافة رقم سري لخدمة أخرى (PSN / Xbox / كاميرات / PIN)',
+        extraRowTitle: 'خدمة إضافية',
+        btnRemove: '✕ حذف',
+        lblExtraSvcName: 'اسم الخدمة',
+        phExtraSvcName: 'مثال: PlayStation / Xbox / كاميرات',
+        lblExtraUser: 'اسم المستخدم / المعرّف (اختياري)',
+        phExtraUser: 'PSN ID / Gamertag...',
+        lblExtraPass: 'الرقم السري / الرمز',
+        phExtraPass: 'Service Password',
+        btnGenShort: '⚡ توليد',
+
+        secSerial: 'الرقم التسلسلي للجهاز (Serial Number)',
+        lblSerialDevice: 'نوع الجهاز',
+        phSerialDevice: 'مثال: PS5 / PS4 / DVR',
+        lblSerialNum: 'الرقم التسلسلي (Serial Number)',
+        phSerialNum: 'S01-XXXX-XXXX-XXXX',
+        lblQuickPick: 'اختيار سريع:',
+
+        secNotes: 'الملاحظات والتاريخ (اختياري)',
+        lblDate: 'تاريخ الإنشاء',
+        lblNotes: 'ملاحظات / بريد الاسترداد / تاريخ الميلاد',
+        phNotes: 'مثال: تاريخ الميلاد 1995/05/10 - بريد الاسترداد...',
+
+        btnSavePrint: 'حفظ وطباعة (A4)',
+        btnUpdatePrint: 'تحديث السجل وطباعة (A4)',
+        btnSaveOnly: 'حفظ في السجل فقط',
+        btnUpdateOnly: 'حفظ التعديلات في السجل',
+        btnClear: 'حساب جديد (تفريغ)',
+        previewTitle: 'معاينة حية لورقة العميل (A4)',
+
+        // History Tab
+        statTotalLbl: 'إجمالي الحسابات المحفوظة',
+        statTodayLbl: 'حسابات اليوم',
+        statFilteredLbl: 'نتائج البحث الحالية',
+        phSearch: 'ابحث باسم العميل، رقم التليفون، البريد، السريال، نوع الجهاز، أو الملاحظات...',
+        filterAllProviders: 'كل مزودي البريد',
+        filterAllServices: 'كل الخدمات المرتبطة',
+        btnExportJson: 'تصدير نسخة احتياطية (JSON)',
+        btnExportCsv: 'تصدير Excel (CSV)',
+        btnImportJson: 'استيراد نسخة (JSON)',
+        btnClearHistory: 'مسح السجل بالكامل',
+
+        emptyHistoryTitle: 'لا توجد حسابات محفوظة بعد',
+        emptyHistoryDesc: 'ابدأ بإدخال بيانات أول حساب واضغط على "حفظ وطباعة" أو "حفظ في السجل" ليظهر هنا فوراً.',
+        noResultsTitle: 'لا توجد نتائج مطابقة للبحث',
+        noResultsDesc: 'جرب تغيير كلمة البحث أو إعادة تعيين الفلاتر.',
+
+        unnamedCustomer: 'عميل بدون اسم',
+        lblCardEmail: 'البريد الإلكتروني',
+        lblCardPass: 'الرقم السري',
+        lblCardExtraPass: 'أرقام سرية إضافية',
+        lblCardSerial: 'الجهاز والسريال',
+        lblCardNotes: 'ملاحظات',
+        btnCardPrint: 'طباعة A4',
+        btnCardEdit: 'تحميل للتعديل',
+        btnCardCopy: 'نسخ للواتساب',
+        btnCardDelete: 'حذف',
+        btnWhatsApp: 'واتساب',
+        btnReveal: 'إظهار',
+        btnHide: 'إخفاء',
+        btnCopyShort: 'نسخ',
+
+        // Modal & Toasts
+        modalCancel: 'إلغاء',
+        modalConfirmDelete: 'نعم، احذف',
+        deleteSingleTitle: 'تأكيد حذف الحساب',
+        deleteSingleMsg: 'هل أنت متأكد من حذف هذا الحساب من السجل؟ لا يمكن التراجع عن هذا الإجراء.',
+        deleteAllTitle: 'تأكيد مسح السجل بالكامل',
+        deleteAllMsg: 'سيتم حذف جميع الحسابات المحفوظة في السجل نهائياً. يُنصح بتصدير نسخة احتياطية (JSON) أولاً.',
+
+        toastPassGen: 'تم توليد رقم سري قوي ✓',
+        toastExtraPassGen: 'تم توليد رقم سري للخدمة ✓',
+        toastSaved: 'تم حفظ الحساب في السجل بنجاح ✓',
+        toastUpdated: 'تم تحديث بيانات الحساب في السجل ✓',
+        toastEmptyWarn: 'يرجى إدخال البريد الإلكتروني أو اسم العميل أو السريال على الأقل قبل الحفظ',
+        toastCleared: 'تم تفريغ الحقول — جاهز لحساب جديد ✓',
+        toastLoadedEdit: 'تم تحميل الحساب للتعديل ✓',
+        toastDeleted: 'تم حذف الحساب من السجل ✓',
+        toastAllDeleted: 'تم مسح السجل بالكامل ✓',
+        toastCopied: 'تم النسخ إلى الحافظة ✓',
+        toastExportJson: 'تم تحميل النسخة الاحتياطية (JSON) ✓',
+        toastExportCsv: 'تم تحميل ملف Excel (CSV) ✓',
+        toastImportSuccess: 'تم استيراد الحسابات بنجاح ✓',
+        toastImportError: 'ملف غير صالح — يرجى اختيار ملف JSON صحيح',
+        toastNoDataExport: 'لا توجد حسابات في السجل للتصدير',
+        toastLangChanged: 'تم تحويل لغة الواجهة إلى العربية ✓',
+      },
+      en: {
+        pageTitle: 'Account Card Printer & History (A4)',
+        appTitle: 'Account Printer & History (A4)',
+        appSubtitle: 'Email, PlayStation, Xbox & Security Camera Accounts',
+        tabCreate: 'Create & Print',
+        tabHistory: 'Accounts History',
+
+        editBannerText: 'Edit Mode: Updating an existing saved account',
+        btnCancelEdit: 'Cancel Edit / New',
+
+        shopHeading: 'Shop / Store Details (Auto-Saved)',
+        shopSummaryEmpty: 'Click to add your shop name, phone & tagline to the sheet header',
+        lblShopName: 'Shop / Store Name',
+        phShopName: 'e.g. Pro Gaming & Tech Center',
+        lblShopPhone: 'Phone / WhatsApp',
+        phShopPhone: '+1 555-0199 / 05XXXXXXXX',
+        lblShopTagline: 'Optional Tagline / Subtitle',
+        phShopTagline: 'e.g. Gaming Consoles & CCTV Setup Services',
+        lblShowDate: 'Show creation date on printed sheet',
+
+        lblPrintLang: 'Printed Sheet Language (A4)',
+        optLangBoth: 'Bilingual (عربي + English)',
+        optLangAr: 'Arabic Only (عربي فقط)',
+        optLangEn: 'English Only',
+
+        secCustomer: 'Customer Information',
+        lblCustomerName: 'Customer Name',
+        phCustomerName: 'e.g. Ahmed Mohamed',
+        lblCustomerPhone: 'Customer Phone Number',
+        phCustomerPhone: '05XXXXXXXX / +201XXXXXXXXX',
+        lblShowCustomer: 'Show customer info on printed sheet',
+
+        secProvider: 'Email Provider',
+        phCustomProvider: 'Enter custom provider (e.g. ProtonMail, Zoho...)',
+
+        secServices: 'Linked Services / Accounts (Multi-Select)',
+        phCustomService: 'Enter other service (e.g. Hik-Connect, Netflix...)',
+
+        secCredentials: 'Primary Email Credentials',
+        lblEmail: 'Email Address',
+        phEmail: 'example@outlook.com',
+        lblPassword: 'Primary Email Password',
+        phPassword: 'P@ssw0rd2026',
+        btnGenPass: 'Generate Strong Password',
+        tooltipShowPass: 'Show password',
+        tooltipHidePass: 'Hide password',
+
+        secExtraPass: 'Additional Service Passwords (Optional)',
+        descExtraPass: 'Use this if PlayStation, Xbox, Camera App, or 2FA/PIN uses a different password. Hidden on print if left empty.',
+        btnAddExtraPass: '+ Add Service Password (PSN / Xbox / Cameras / PIN)',
+        extraRowTitle: 'Additional Service',
+        btnRemove: '✕ Remove',
+        lblExtraSvcName: 'Service Name',
+        phExtraSvcName: 'e.g. PlayStation / Xbox / 2FA PIN',
+        lblExtraUser: 'Username / ID (Optional)',
+        phExtraUser: 'PSN ID / Gamertag...',
+        lblExtraPass: 'Password / PIN',
+        phExtraPass: 'Service Password',
+        btnGenShort: '⚡ Generate',
+
+        secSerial: 'Device & Serial Number',
+        lblSerialDevice: 'Device Type',
+        phSerialDevice: 'e.g. PS5 / PS4 / DVR / Camera',
+        lblSerialNum: 'Serial Number',
+        phSerialNum: 'S01-XXXX-XXXX-XXXX',
+        lblQuickPick: 'Quick pick:',
+
+        secNotes: 'Notes & Date (Optional)',
+        lblDate: 'Creation Date',
+        lblNotes: 'Notes / Recovery Email or Phone / DOB',
+        phNotes: 'e.g. DOB 1995/05/10 - Recovery email...',
+
+        btnSavePrint: 'Save & Print (A4)',
+        btnUpdatePrint: 'Update & Print (A4)',
+        btnSaveOnly: 'Save to History',
+        btnUpdateOnly: 'Save Changes',
+        btnClear: 'New Account (Clear)',
+        previewTitle: 'Live Customer Sheet Preview (A4)',
+
+        // History Tab
+        statTotalLbl: 'Total Saved Accounts',
+        statTodayLbl: "Today's Accounts",
+        statFilteredLbl: 'Filtered Results',
+        phSearch: 'Search by customer name, phone, email, serial number, device, or notes...',
+        filterAllProviders: 'All Email Providers',
+        filterAllServices: 'All Linked Services',
+        btnExportJson: 'Export Backup (JSON)',
+        btnExportCsv: 'Export Excel (CSV)',
+        btnImportJson: 'Import Backup (JSON)',
+        btnClearHistory: 'Clear All History',
+
+        emptyHistoryTitle: 'No saved accounts yet',
+        emptyHistoryDesc: 'Fill in an account in "Create & Print" and click "Save & Print" or "Save to History" to archive it here.',
+        noResultsTitle: 'No matching accounts found',
+        noResultsDesc: 'Try adjusting your search query or clearing the filters.',
+
+        unnamedCustomer: 'Unnamed Customer',
+        lblCardEmail: 'Email Address',
+        lblCardPass: 'Password',
+        lblCardExtraPass: 'Additional Passwords',
+        lblCardSerial: 'Device & Serial',
+        lblCardNotes: 'Notes',
+        btnCardPrint: 'Print A4',
+        btnCardEdit: 'Load & Edit',
+        btnCardCopy: 'Copy Summary',
+        btnCardDelete: 'Delete',
+        btnWhatsApp: 'WhatsApp',
+        btnReveal: 'Reveal',
+        btnHide: 'Hide',
+        btnCopyShort: 'Copy',
+
+        // Modal & Toasts
+        modalCancel: 'Cancel',
+        modalConfirmDelete: 'Yes, Delete',
+        deleteSingleTitle: 'Delete Account Record',
+        deleteSingleMsg: 'Are you sure you want to permanently delete this account from history?',
+        deleteAllTitle: 'Clear Entire History',
+        deleteAllMsg: 'All saved accounts will be permanently deleted. Exporting a JSON backup first is recommended.',
+
+        toastPassGen: 'Strong password generated ✓',
+        toastExtraPassGen: 'Service password generated ✓',
+        toastSaved: 'Account saved to history ✓',
+        toastUpdated: 'History record updated ✓',
+        toastEmptyWarn: 'Please enter at least an email, customer name, or serial number before saving',
+        toastCleared: 'Fields cleared — ready for a new account ✓',
+        toastLoadedEdit: 'Account loaded for editing ✓',
+        toastDeleted: 'Account deleted from history ✓',
+        toastAllDeleted: 'All history cleared ✓',
+        toastCopied: 'Copied to clipboard ✓',
+        toastExportJson: 'JSON backup exported ✓',
+        toastExportCsv: 'Excel CSV exported ✓',
+        toastImportSuccess: 'Accounts imported successfully ✓',
+        toastImportError: 'Invalid file — please select a valid JSON backup',
+        toastNoDataExport: 'No accounts in history to export',
+        toastLangChanged: 'Interface language switched to English ✓',
+      },
+    };
+
+    /* =========================================================================
+       CONSTANTS & APPLICATION STATE
+       ========================================================================= */
+    const EMAIL_PROVIDERS = [
+      { id: 'gmail',   nameAr: 'Gmail',   nameEn: 'Gmail',   badgeBg: '#fef2f2', badgeBorder: '#fca5a5', badgeText: '#991b1b', dot: '#dc2626' },
+      { id: 'outlook', nameAr: 'Outlook', nameEn: 'Outlook', badgeBg: '#eff6ff', badgeBorder: '#93c5fd', badgeText: '#1e40af', dot: '#0284c7' },
+      { id: 'hotmail', nameAr: 'Hotmail', nameEn: 'Hotmail', badgeBg: '#eef2ff', badgeBorder: '#a5b4fc', badgeText: '#3730a3', dot: '#4f46e5' },
+      { id: 'icloud',  nameAr: 'iCloud',  nameEn: 'iCloud',  badgeBg: '#f0f9ff', badgeBorder: '#7dd3fc', badgeText: '#075985', dot: '#0ea5e9' },
+      { id: 'yahoo',   nameAr: 'Yahoo',   nameEn: 'Yahoo',   badgeBg: '#faf5ff', badgeBorder: '#d8b4fe', badgeText: '#6b21a8', dot: '#9333ea' },
+      { id: 'other',   nameAr: 'أخرى',    nameEn: 'Other',   badgeBg: '#f8fafc', badgeBorder: '#cbd5e1', badgeText: '#334155', dot: '#64748b' },
+    ];
+
+    const LINKED_SERVICES = [
+      { id: 'psn',      nameAr: 'بلايستيشن (PSN)',        nameEn: 'PlayStation (PSN)' },
+      { id: 'xbox',     nameAr: 'إكس بوكس (Xbox)',        nameEn: 'Xbox' },
+      { id: 'cameras',  nameAr: 'كاميرات مراقبة (DVR/NVR)', nameEn: 'Security Cameras (DVR/NVR)' },
+      { id: 'steam',    nameAr: 'ستيم (Steam)',           nameEn: 'Steam' },
+      { id: 'appleid',  nameAr: 'آبل (Apple ID)',         nameEn: 'Apple ID' },
+      { id: 'nintendo', nameAr: 'نينتندو (Nintendo)',     nameEn: 'Nintendo' },
+      { id: 'epic',     nameAr: 'إيبك قيمز (Epic)',       nameEn: 'Epic Games' },
+      { id: 'other',    nameAr: 'أخرى',                   nameEn: 'Other' },
+    ];
+
+    const SERVICE_PASSWORD_PRESETS = [
+      'PlayStation (PSN)',
+      'Xbox',
+      'Security Cameras',
+      '2FA / PIN',
+      'Steam',
+      'Apple ID',
+    ];
+
+    const STORAGE_KEYS = {
+      SHOP: 'acct_printer_shop_v4',
+      LANG: 'acct_printer_uilang_v4',
+      HISTORY: 'acct_printer_history_v4',
+    };
+
+    const state = {
+      uiLang: 'ar',
+      activeTab: 'create', // 'create' | 'history'
+      editingRecordId: null,
+      showMainPassword: true,
+      selectedProvider: 'outlook',
+      selectedServices: new Set(['psn']),
+      extraPasswords: [], // { id, service, username, password, showPassword }
+      history: [],        // Array of saved account records
+      revealedSecrets: new Set(), // Keys like "recId_main" or "recId_extra_0"
+      pendingConfirmAction: null,
+      customPrintRecord: null, // Temporarily set when printing directly from History
+    };
+
+    /* =========================================================================
+       INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        loadUILanguage();
+        loadShopSettings();
+        loadHistoryFromStorage();
+        setTodayDate();
+        applyUILanguage(false);
+        updateMainPasswordVisibilityIcon();
+        switchTab('create');
+        renderPreview();
+        scalePreviewToFit();
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    });
+
+    window.addEventListener('resize', scalePreviewToFit);
+    window.addEventListener('beforeprint', () => {
+      if (!state.customPrintRecord) {
+        syncPrintRoot(collectFormData());
+      }
+    });
+    window.addEventListener('afterprint', () => {
+      state.customPrintRecord = null;
+      syncPrintRoot(collectFormData());
+    });
+
+    /* =========================================================================
+       TAB NAVIGATION
+       ========================================================================= */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const isCreate = tabName === 'create';
+
+      document.getElementById('tab-panel-create').classList.toggle('hidden', !isCreate);
+      document.getElementById('tab-panel-history').classList.toggle('hidden', isCreate);
+
+      const btnCreate = document.getElementById('tab-btn-create');
+      const btnHistory = document.getElementById('tab-btn-history');
+
+      if (isCreate) {
+        btnCreate.className = 'px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2';
+        btnHistory.className = 'px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-2';
+        scalePreviewToFit();
+      } else {
+        btnHistory.className = 'px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-sm transition flex items-center gap-2';
+        btnCreate.className = 'px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-2';
+        renderHistoryList();
+      }
+    }
+
+    /* =========================================================================
+       UI LANGUAGE SWITCHER (RTL / LTR + LOCALSTORAGE)
+       ========================================================================= */
+    function loadUILanguage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.LANG);
+        if (saved === 'ar' || saved === 'en') {
+          state.uiLang = saved;
+        }
+      } catch (e) {
+        console.warn('Could not read UI language:', e);
+      }
+    }
+
+    function setUILanguage(lang) {
+      if (lang !== 'ar' && lang !== 'en') return;
+      state.uiLang = lang;
+      try {
+        localStorage.setItem(STORAGE_KEYS.LANG, lang);
+      } catch (e) {
+        console.warn('Could not save UI language:', e);
+      }
+      applyUILanguage(true);
+    }
+
+    function applyUILanguage(showNotification = false) {
+      const lang = state.uiLang;
+      const t = I18N[lang];
+      const isAr = lang === 'ar';
+
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+      document.title = t.pageTitle;
+
+      const btnAr = document.getElementById('btn-lang-ar');
+      const btnEn = document.getElementById('btn-lang-en');
+      if (isAr) {
+        btnAr.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition';
+        btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      } else {
+        btnEn.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-sm transition';
+        btnAr.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+      }
+
+      const textMap = {
+        'ui-app-title': t.appTitle,
+        'ui-app-subtitle': t.appSubtitle,
+        'ui-tab-create': t.tabCreate,
+        'ui-tab-history': t.tabHistory,
+        'ui-edit-banner-text': t.editBannerText,
+        'ui-btn-cancel-edit': t.btnCancelEdit,
+        'ui-shop-heading': t.shopHeading,
+        'ui-lbl-shop-name': t.lblShopName,
+        'ui-lbl-shop-phone': t.lblShopPhone,
+        'ui-lbl-shop-tagline': t.lblShopTagline,
+        'ui-lbl-show-date': t.lblShowDate,
+        'ui-lbl-print-lang': t.lblPrintLang,
+        'opt-lang-both': t.optLangBoth,
+        'opt-lang-ar': t.optLangAr,
+        'opt-lang-en': t.optLangEn,
+        'ui-sec-customer': t.secCustomer,
+        'ui-lbl-customer-name': t.lblCustomerName,
+        'ui-lbl-customer-phone': t.lblCustomerPhone,
+        'ui-lbl-show-customer': t.lblShowCustomer,
+        'ui-sec-provider': t.secProvider,
+        'ui-sec-services': t.secServices,
+        'ui-sec-credentials': t.secCredentials,
+        'ui-lbl-email': t.lblEmail,
+        'ui-lbl-password': t.lblPassword,
+        'ui-btn-gen-pass': t.btnGenPass,
+        'ui-sec-extra-pass': t.secExtraPass,
+        'ui-desc-extra-pass': t.descExtraPass,
+        'ui-btn-add-extra-pass': t.btnAddExtraPass,
+        'ui-sec-serial': t.secSerial,
+        'ui-lbl-serial-device': t.lblSerialDevice,
+        'ui-lbl-serial-num': t.lblSerialNum,
+        'ui-lbl-quick-pick': t.lblQuickPick,
+        'ui-sec-notes': t.secNotes,
+        'ui-lbl-date': t.lblDate,
+        'ui-lbl-notes': t.lblNotes,
+        'ui-btn-clear': t.btnClear,
+        'ui-preview-title': t.previewTitle,
+        'ui-stat-total-lbl': t.statTotalLbl,
+        'ui-stat-today-lbl': t.statTodayLbl,
+        'ui-stat-filtered-lbl': t.statFilteredLbl,
+        'ui-btn-export-json': t.btnExportJson,
+        'ui-btn-export-csv': t.btnExportCsv,
+        'ui-btn-import-json': t.btnImportJson,
+        'ui-btn-clear-history': t.btnClearHistory,
+        'modal-cancel-btn': t.modalCancel,
+        'modal-confirm-btn': t.modalConfirmDelete,
+      };
+
+      for (const [id, val] of Object.entries(textMap)) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      }
+
+      const placeholderMap = {
+        shopName: t.phShopName,
+        shopPhone: t.phShopPhone,
+        shopTagline: t.phShopTagline,
+        customerName: t.phCustomerName,
+        customerPhone: t.phCustomerPhone,
+        customProviderInput: t.phCustomProvider,
+        customServiceInput: t.phCustomService,
+        emailAddress: t.phEmail,
+        emailPassword: t.phPassword,
+        serialLabel: t.phSerialDevice,
+        serialNumber: t.phSerialNum,
+        extraNotes: t.phNotes,
+        'history-search': t.phSearch,
+      };
+
+      for (const [id, val] of Object.entries(placeholderMap)) {
+        const el = document.getElementById(id);
+        if (el) el.placeholder = val;
+      }
+
+      updateEditModeUI();
+      updateMainPasswordVisibilityIcon();
+      updateShopSummaryText();
+      renderProviderButtons();
+      renderServiceChips();
+      renderExtraPasswordInputs();
+      populateHistoryFilterDropdowns();
+      renderHistoryList();
+      scalePreviewToFit();
+
+      if (showNotification) {
+        showToast(t.toastLangChanged, 'success');
+      }
+    }
+
+    function updateEditModeUI() {
+      const t = I18N[state.uiLang];
+      const isEditing = Boolean(state.editingRecordId);
+      document.getElementById('edit-mode-banner').classList.toggle('hidden', !isEditing);
+      document.getElementById('ui-btn-save-print').textContent = isEditing ? t.btnUpdatePrint : t.btnSavePrint;
+      document.getElementById('ui-btn-save-only').textContent = isEditing ? t.btnUpdateOnly : t.btnSaveOnly;
+    }
+
+    /* =========================================================================
+       UTILITIES: ESCAPE, DATE/TIME, CLIPBOARD, TOAST, MODAL, PASSWORD GEN
+       ========================================================================= */
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getTodayDateString() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getCurrentTimeString() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      return `${hh}:${min}`;
+    }
+
+    function setTodayDate() {
+      document.getElementById('createdDate').value = getTodayDateString();
+    }
+
+    // Works reliably inside iframes and standalone browsers
+    function copyTextToClipboard(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast(I18N[state.uiLang].toastCopied, 'success');
+          return;
+        }
+      } catch (e) {
+        console.warn('execCommand copy failed:', e);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(I18N[state.uiLang].toastCopied, 'success');
+        }).catch(() => {});
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success'
+        ? 'bg-emerald-700'
+        : type === 'error'
+          ? 'bg-red-700'
+          : type === 'warn'
+            ? 'bg-amber-600'
+            : 'bg-slate-800';
+      toast.className = `${bgClass} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300 opacity-0 translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    // In-app confirmation modal (replaces native confirm())
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      state.pendingConfirmAction = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.pendingConfirmAction = null;
+    }
+
+    function executeConfirmAction() {
+      if (typeof state.pendingConfirmAction === 'function') {
+        state.pendingConfirmAction();
+      }
+      closeConfirmModal();
+    }
+
+    function generateReadablePassword(length = 10) {
+      const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+      const lower = 'abcdefghjkmnpqrstuvwxyz';
+      const digits = '23456789';
+      const symbols = '@#$%&*';
+      const all = upper + lower + digits;
+
+      const chars = [
+        upper[Math.floor(Math.random() * upper.length)],
+        upper[Math.floor(Math.random() * upper.length)],
+        lower[Math.floor(Math.random() * lower.length)],
+        lower[Math.floor(Math.random() * lower.length)],
+        digits[Math.floor(Math.random() * digits.length)],
+        digits[Math.floor(Math.random() * digits.length)],
+        symbols[Math.floor(Math.random() * symbols.length)],
+      ];
+
+      while (chars.length < length) {
+        chars.push(all[Math.floor(Math.random() * all.length)]);
+      }
+
+      for (let i = chars.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+      }
+      return chars.join('');
+    }
+
+    function generatePasswordFor(inputId) {
+      const input = document.getElementById(inputId);
+      if (input) {
+        input.value = generateReadablePassword(10);
+        renderPreview();
+        showToast(I18N[state.uiLang].toastPassGen, 'success');
+      }
+    }
+
+    function getEyeIconSVG(isVisible) {
+      if (isVisible) {
+        return `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+        `;
+      }
+      return `
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+        </svg>
+      `;
+    }
+
+    function toggleMainPasswordVisibility() {
+      state.showMainPassword = !state.showMainPassword;
+      document.getElementById('emailPassword').type = state.showMainPassword ? 'text' : 'password';
+      updateMainPasswordVisibilityIcon();
+    }
+
+    function updateMainPasswordVisibilityIcon() {
+      const btn = document.getElementById('btn-toggle-pass-vis');
+      const t = I18N[state.uiLang];
+      if (!btn) return;
+      btn.title = state.showMainPassword ? t.tooltipHidePass : t.tooltipShowPass;
+      btn.innerHTML = getEyeIconSVG(state.showMainPassword);
+    }
+
+    function setSerialLabel(label) {
+      document.getElementById('serialLabel').value = label;
+      renderPreview();
+    }
+
+    function formatWhatsAppUrl(phone) {
+      if (!phone) return '';
+      const cleaned = phone.replace(/[^\d+]/g, '').replace(/^\+/, '');
+      if (!cleaned) return '';
+      return `https://wa.me/${cleaned}`;
+    }
+
+    /* =========================================================================
+       SHOP SETTINGS (LOCALSTORAGE)
+       ========================================================================= */
+    function toggleShopSettings() {
+      document.getElementById('shop-settings-body').classList.toggle('hidden');
+      document.getElementById('shop-chevron').classList.toggle('rotate-180');
+    }
+
+    function saveShopSettings() {
+      try {
+        const data = {
+          shopName: document.getElementById('shopName').value.trim(),
+          shopPhone: document.getElementById('shopPhone').value.trim(),
+          shopTagline: document.getElementById('shopTagline').value.trim(),
+          showDate: document.getElementById('showDateToggle').checked,
+        };
+        localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(data));
+        updateShopSummaryText();
+        renderPreview();
+      } catch (e) {
+        console.warn('Could not save shop settings:', e);
+      }
+    }
+
+    function loadShopSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SHOP);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.shopName) document.getElementById('shopName').value = data.shopName;
+        if (data.shopPhone) document.getElementById('shopPhone').value = data.shopPhone;
+        if (data.shopTagline) document.getElementById('shopTagline').value = data.shopTagline;
+        if (typeof data.showDate === 'boolean') {
+          document.getElementById('showDateToggle').checked = data.showDate;
+        }
+      } catch (e) {
+        console.warn('Could not load shop settings:', e);
+      }
+    }
+
+    function updateShopSummaryText() {
+      const summary = document.getElementById('shop-summary-text');
+      const name = document.getElementById('shopName').value.trim();
+      const phone = document.getElementById('shopPhone').value.trim();
+      const parts = [name, phone].filter(Boolean);
+      summary.textContent = parts.length > 0 ? parts.join(' • ') : I18N[state.uiLang].shopSummaryEmpty;
+    }
+
+    /* =========================================================================
+       PROVIDER, SERVICES & EXTRA PASSWORDS FORM CONTROLS
+       ========================================================================= */
+    function renderProviderButtons() {
+      const grid = document.getElementById('provider-grid');
+      const isAr = state.uiLang === 'ar';
+
+      grid.innerHTML = EMAIL_PROVIDERS.map(p => {
+        const isSelected = state.selectedProvider === p.id;
+        const label = isAr ? p.nameAr : p.nameEn;
+        return `
+          <button type="button"
+            onclick="selectProvider('${p.id}')"
+            class="px-3 py-2.5 rounded-xl border-2 text-xs font-bold transition flex items-center justify-center gap-2 ${
+              isSelected
+                ? 'border-indigo-600 bg-indigo-50 text-indigo-900 shadow-sm'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+            }">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${p.dot};"></span>
+            <span class="truncate">${escapeHtml(label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('custom-provider-wrap').classList.toggle('hidden', state.selectedProvider !== 'other');
+    }
+
+    function selectProvider(providerId) {
+      state.selectedProvider = providerId;
+      renderProviderButtons();
+      renderPreview();
+    }
+
+    function renderServiceChips() {
+      const grid = document.getElementById('services-grid');
+      const isAr = state.uiLang === 'ar';
+
+      grid.innerHTML = LINKED_SERVICES.map(s => {
+        const active = state.selectedServices.has(s.id);
+        const label = isAr ? s.nameAr : s.nameEn;
+        return `
+          <button type="button"
+            onclick="toggleService('${s.id}')"
+            class="px-3 py-2 rounded-xl border text-xs font-bold transition flex items-center gap-1.5 ${
+              active
+                ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
+                : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'
+            }">
+            <span>${active ? '✓' : '+'}</span>
+            <span>${escapeHtml(label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('custom-service-wrap').classList.toggle('hidden', !state.selectedServices.has('other'));
+    }
+
+    function toggleService(serviceId) {
+      if (state.selectedServices.has(serviceId)) {
+        state.selectedServices.delete(serviceId);
+      } else {
+        state.selectedServices.add(serviceId);
+      }
+      renderServiceChips();
+      renderPreview();
+    }
+
+    function addExtraPasswordRow(defaultService = '') {
+      const id = 'ep_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      state.extraPasswords.push({
+        id,
+        service: defaultService,
+        username: '',
+        password: '',
+        showPassword: true,
+      });
+      renderExtraPasswordInputs();
+      renderPreview();
+    }
+
+    function removeExtraPasswordRow(id) {
+      state.extraPasswords = state.extraPasswords.filter(item => item.id !== id);
+      renderExtraPasswordInputs();
+      renderPreview();
+    }
+
+    function updateExtraPassword(id, field, value) {
+      const item = state.extraPasswords.find(x => x.id === id);
+      if (item) {
+        item[field] = value;
+        renderPreview();
+      }
+    }
+
+    function toggleExtraPasswordVisibility(id) {
+      const item = state.extraPasswords.find(x => x.id === id);
+      if (item) {
+        item.showPassword = !item.showPassword;
+        renderExtraPasswordInputs();
+      }
+    }
+
+    function generateExtraPassword(id) {
+      const item = state.extraPasswords.find(x => x.id === id);
+      if (item) {
+        item.password = generateReadablePassword(10);
+        renderExtraPasswordInputs();
+        renderPreview();
+        showToast(I18N[state.uiLang].toastExtraPassGen, 'success');
+      }
+    }
+
+    function renderExtraPasswordInputs() {
+      const container = document.getElementById('extra-passwords-list');
+      const t = I18N[state.uiLang];
+
+      if (state.extraPasswords.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = state.extraPasswords.map((item, idx) => `
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-amber-900">${escapeHtml(t.extraRowTitle)} #${idx + 1}</span>
+            <button type="button" onclick="removeExtraPasswordRow('${item.id}')" class="text-xs font-bold text-red-600 hover:text-red-800 px-2 py-0.5 rounded-lg hover:bg-red-50 transition">
+              ${escapeHtml(t.btnRemove)}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">${escapeHtml(t.lblExtraSvcName)}</label>
+              <input type="text"
+                list="service-name-suggestions"
+                value="${escapeHtml(item.service)}"
+                placeholder="${escapeHtml(t.phExtraSvcName)}"
+                oninput="updateExtraPassword('${item.id}', 'service', this.value)"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-semibold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">${escapeHtml(t.lblExtraUser)}</label>
+              <input type="text"
+                dir="ltr"
+                value="${escapeHtml(item.username)}"
+                placeholder="${escapeHtml(t.phExtraUser)}"
+                oninput="updateExtraPassword('${item.id}', 'username', this.value)"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-mono-code text-left" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-bold text-slate-700">${escapeHtml(t.lblExtraPass)}</label>
+              <button type="button" onclick="generateExtraPassword('${item.id}')" class="text-[10px] font-bold text-indigo-700 hover:underline">
+                ${escapeHtml(t.btnGenShort)}
+              </button>
+            </div>
+            <div class="relative flex items-center">
+              <input type="${item.showPassword ? 'text' : 'password'}"
+                dir="ltr"
+                value="${escapeHtml(item.password)}"
+                placeholder="${escapeHtml(t.phExtraPass)}"
+                oninput="updateExtraPassword('${item.id}', 'password', this.value)"
+                class="w-full pl-3 pr-10 py-2 rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-xs font-mono-code text-left" />
+              <button type="button"
+                onclick="toggleExtraPasswordVisibility('${item.id}')"
+                title="${escapeHtml(item.showPassword ? t.tooltipHidePass : t.tooltipShowPass)}"
+                class="absolute right-2 p-1 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">
+                ${getEyeIconSVG(item.showPassword)}
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1">
+            ${SERVICE_PASSWORD_PRESETS.map(preset => `
+              <button type="button"
+                onclick="updateExtraPassword('${item.id}', 'service', '${preset}'); renderExtraPasswordInputs();"
+                class="px-2 py-0.5 rounded bg-white border border-amber-200 hover:bg-amber-100 text-[10px] font-bold text-slate-700 transition">
+                ${preset}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       SINGLE-PAGE A4 SHEET BUILDER (CUSTOMER SHEET ONLY)
+       ========================================================================= */
+    function formatSheetLabel(lang, arText, enText) {
+      if (lang === 'ar') return `<span class="font-bold">${arText}</span>`;
+      if (lang === 'en') return `<span class="font-bold">${enText}</span>`;
+      return `
+        <div class="flex items-center justify-between gap-2 w-full">
+          <span class="font-bold text-right">${arText}</span>
+          <span class="font-bold text-left text-slate-600 text-[0.9em]" dir="ltr">${enText}</span>
+        </div>
+      `;
+    }
+
+    function collectFormData() {
+      return {
+        shopName: document.getElementById('shopName').value.trim(),
+        shopPhone: document.getElementById('shopPhone').value.trim(),
+        shopTagline: document.getElementById('shopTagline').value.trim(),
+        showDate: document.getElementById('showDateToggle').checked,
+        printLang: document.getElementById('printLang').value,
+
+        customerName: document.getElementById('customerName').value.trim(),
+        customerPhone: document.getElementById('customerPhone').value.trim(),
+        showCustomerOnPrint: document.getElementById('showCustomerOnPrint').checked,
+
+        providerId: state.selectedProvider,
+        customProvider: document.getElementById('customProviderInput').value.trim(),
+        serviceIds: Array.from(state.selectedServices),
+        customService: document.getElementById('customServiceInput').value.trim(),
+
+        emailAddress: document.getElementById('emailAddress').value.trim(),
+        emailPassword: document.getElementById('emailPassword').value.trim(),
+        extraPasswords: state.extraPasswords.map(ep => ({
+          service: ep.service.trim(),
+          username: ep.username.trim(),
+          password: ep.password.trim(),
+        })),
+
+        serialLabel: document.getElementById('serialLabel').value.trim(),
+        serialNumber: document.getElementById('serialNumber').value.trim(),
+        createdDate: document.getElementById('createdDate').value.trim() || getTodayDateString(),
+        extraNotes: document.getElementById('extraNotes').value.trim(),
+      };
+    }
+
+    function buildAccountCardHTML(data) {
+      const lang = data.printLang || 'both';
+      const isEnOnly = lang === 'en';
+      const cardDir = isEnOnly ? 'ltr' : 'rtl';
+      const cardFont = isEnOnly ? "font-family: 'Inter', sans-serif;" : "font-family: 'Cairo', 'Inter', sans-serif;";
+
+      const prov = EMAIL_PROVIDERS.find(p => p.id === data.providerId) || EMAIL_PROVIDERS[0];
+      const provName = prov.id === 'other'
+        ? (data.customProvider || (lang === 'en' ? 'Other' : 'أخرى'))
+        : (lang === 'en' ? prov.nameEn : prov.nameAr);
+
+      const servicesArr = LINKED_SERVICES.filter(s => (data.serviceIds || []).includes(s.id));
+
+      // Sheet Title
+      const docTitleAr = 'بطاقة بيانات الحساب';
+      const docTitleEn = 'ACCOUNT INFORMATION SHEET';
+      const docTitleHtml = lang === 'ar'
+        ? docTitleAr
+        : lang === 'en'
+          ? docTitleEn
+          : `${docTitleAr} <span class="mx-2 text-slate-400 font-normal">|</span> <span dir="ltr" class="tracking-wide">${docTitleEn}</span>`;
+
+      // Shop Header + Optional Date
+      const displayDate = data.showDate && data.createdDate;
+      let shopHeaderHtml = '';
+      if (data.shopName || data.shopPhone || data.shopTagline || displayDate) {
+        shopHeaderHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-300">
+            <div>
+              ${data.shopName ? `<div class="text-lg font-extrabold text-slate-950 leading-tight">${escapeHtml(data.shopName)}</div>` : ''}
+              ${data.shopTagline ? `<div class="text-xs font-semibold text-slate-600 mt-0.5">${escapeHtml(data.shopTagline)}</div>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${data.shopPhone ? `<div class="text-xs px-2.5 py-1 font-bold font-mono-code text-slate-900 bg-slate-100 rounded-md border border-slate-400" dir="ltr">📞 ${escapeHtml(data.shopPhone)}</div>` : ''}
+              ${displayDate ? `<div class="text-xs px-2.5 py-1 font-bold font-mono-code text-slate-800 bg-slate-50 rounded-md border border-slate-300" dir="ltr">📅 ${escapeHtml(data.createdDate)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      // Customer Info Strip (if enabled and has name or phone)
+      let customerStripHtml = '';
+      if (data.showCustomerOnPrint && (data.customerName || data.customerPhone)) {
+        customerStripHtml = `
+          <div class="grid grid-cols-12 gap-2.5">
+            ${data.customerName ? `
+              <div class="${data.customerPhone ? 'col-span-7' : 'col-span-12'} rounded-lg border border-slate-300 bg-slate-50 px-3 py-2">
+                <div class="text-[10px] font-bold text-slate-600">${lang === 'ar' ? 'اسم العميل' : lang === 'en' ? 'Customer Name' : 'اسم العميل / Customer Name'}</div>
+                <div class="text-sm font-extrabold text-slate-950 mt-0.5">${escapeHtml(data.customerName)}</div>
+              </div>
+            ` : ''}
+            ${data.customerPhone ? `
+              <div class="${data.customerName ? 'col-span-5' : 'col-span-12'} rounded-lg border border-slate-300 bg-slate-50 px-3 py-2">
+                <div class="text-[10px] font-bold text-slate-600">${lang === 'ar' ? 'رقم الهاتف' : lang === 'en' ? 'Phone Number' : 'رقم الهاتف / Phone'}</div>
+                <div class="text-sm font-extrabold font-mono-code text-slate-950 mt-0.5" dir="ltr">${escapeHtml(data.customerPhone)}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // Linked Services Badges
+      const serviceBadgesHtml = servicesArr.length > 0
+        ? servicesArr.map(s => {
+            const label = s.id === 'other'
+              ? (data.customService || (lang === 'en' ? 'Other' : 'أخرى'))
+              : (lang === 'ar' ? s.nameAr : s.nameEn);
+            return `<span class="inline-flex items-center px-2.5 py-0.5 text-[11px] rounded-md font-bold bg-slate-100 text-slate-950 border border-slate-400">${escapeHtml(label)}</span>`;
+          }).join('')
+        : `<span class="text-xs text-slate-400 italic">${lang === 'en' ? 'None selected' : 'غير محدد'}</span>`;
+
+      // Additional Service Passwords Table (Hidden if empty)
+      const filledExtras = (data.extraPasswords || []).filter(ep => ep.service || ep.username || ep.password);
+      let extraPasswordsHtml = '';
+      if (filledExtras.length > 0) {
+        const rowsHtml = filledExtras.map(ep => {
+          const svcTitle = ep.service || (lang === 'en' ? 'Additional Service' : 'خدمة إضافية');
+          const svcLabelAr = `حساب (${svcTitle})`;
+          const userLine = ep.username
+            ? `<div class="text-[11px] text-slate-700 font-mono-code mb-0.5" dir="ltr"><span class="font-sans font-bold text-slate-500">ID:</span> ${escapeHtml(ep.username)}</div>`
+            : '';
+
+          return `
+            <tr>
+              <th class="bg-slate-100 py-2.5 px-4 text-xs text-slate-950 w-[38%] align-middle">
+                ${formatSheetLabel(lang, escapeHtml(svcLabelAr), escapeHtml(svcTitle))}
+              </th>
+              <td class="py-2.5 px-4 bg-white text-center align-middle">
+                ${userLine}
+                <div class="font-mono-code font-bold text-base text-slate-950 break-all" dir="ltr">
+                  ${ep.password ? escapeHtml(ep.password) : '<span class="text-slate-300 text-xs font-sans font-normal">—</span>'}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        extraPasswordsHtml = `
+          <div>
+            <div class="text-xs mb-1.5 font-extrabold text-slate-900">
+              ${formatSheetLabel(lang, 'أرقام سرية إضافية للخدمات', 'Additional Service Passwords')}
+            </div>
+            <table class="info-table rounded-lg overflow-hidden">
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Prominent Serial Number Box (Hidden if empty)
+      let serialHtml = '';
+      if (data.serialNumber || data.serialLabel) {
+        const deviceTag = data.serialLabel
+          ? `<span class="inline-block px-2.5 py-0.5 rounded bg-slate-900 text-white text-xs font-bold">${escapeHtml(data.serialLabel)}</span>`
+          : '';
+        serialHtml = `
+          <div class="rounded-xl border-2 border-slate-900 bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="text-xs font-extrabold text-slate-950">
+                ${lang === 'ar' ? 'الرقم التسلسلي للجهاز' : lang === 'en' ? 'Device Serial Number' : 'الرقم التسلسلي / Serial Number'}
+              </div>
+              ${deviceTag}
+            </div>
+            <div class="font-mono-code font-extrabold text-xl text-slate-950 tracking-wider break-all" dir="ltr">
+              ${data.serialNumber ? escapeHtml(data.serialNumber) : '—'}
+            </div>
+          </div>
+        `;
+      }
+
+      // Notes Box (Hidden if empty)
+      let notesHtml = '';
+      if (data.extraNotes) {
+        notesHtml = `
+          <div class="bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5">
+            <div class="text-[10px] font-bold text-slate-600 mb-0.5">
+              ${lang === 'ar' ? 'ملاحظات / بيانات الاسترداد' : lang === 'en' ? 'Notes / Recovery / DOB' : 'ملاحظات / بيانات الاسترداد — Notes / Recovery'}
+            </div>
+            <div class="text-xs leading-relaxed font-semibold text-slate-950 whitespace-pre-line">${escapeHtml(data.extraNotes)}</div>
+          </div>
+        `;
+      }
+
+      // Security Footer
+      const footerAr = 'يرجى الاحتفاظ بهذه الورقة في مكان آمن وعدم مشاركة كلمات المرور مع أي شخص.';
+      const footerEn = 'Please keep this sheet in a safe place and do not share your passwords with anyone.';
+      const footerHtml = lang === 'ar'
+        ? `<div>${footerAr}</div>`
+        : lang === 'en'
+          ? `<div dir="ltr">${footerEn}</div>`
+          : `<div>${footerAr}</div><div dir="ltr" class="text-[11px] text-slate-600 mt-0.5">${footerEn}</div>`;
+
+      return `
+        <article class="account-card border-2 border-slate-900 rounded-xl bg-white p-6" dir="${cardDir}" style="${cardFont}">
+          <div class="space-y-4">
+            <!-- Header -->
+            <div>
+              ${shopHeaderHtml}
+              <div class="bg-slate-900 text-white rounded-lg px-4 py-3 text-center">
+                <h3 class="text-xl font-extrabold leading-snug">${docTitleHtml}</h3>
+              </div>
+            </div>
+
+            <!-- Customer Info Strip -->
+            ${customerStripHtml}
+
+            <!-- Provider & Linked Services -->
+            <div class="grid grid-cols-12 gap-2.5 items-stretch">
+              <div class="col-span-5 rounded-lg border border-slate-400 bg-slate-50 p-3 flex flex-col justify-center">
+                <div class="text-[10px] font-bold text-slate-600 mb-1">
+                  ${lang === 'ar' ? 'مزود البريد الإلكتروني' : lang === 'en' ? 'Email Provider' : 'مزود البريد / Email Provider'}
+                </div>
+                <div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md font-extrabold border"
+                    style="background-color: ${prov.badgeBg}; border-color: ${prov.badgeBorder}; color: ${prov.badgeText};">
+                    <span class="w-2 h-2 rounded-full" style="background-color: ${prov.dot};"></span>
+                    <span>${escapeHtml(provName)}</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="col-span-7 rounded-lg border border-slate-400 bg-slate-50 p-3 flex flex-col justify-center">
+                <div class="text-[10px] font-bold text-slate-600 mb-1">
+                  ${lang === 'ar' ? 'الخدمات المرتبطة' : lang === 'en' ? 'Linked Services' : 'الخدمات المرتبطة / Linked Services'}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${serviceBadgesHtml}
+                </div>
+              </div>
+            </div>
+
+            <!-- Primary Email & Password Table -->
+            <div>
+              <table class="info-table rounded-lg overflow-hidden">
+                <tbody>
+                  <tr>
+                    <th class="bg-slate-100 py-3 px-4 text-xs text-slate-950 w-[38%] align-middle">
+                      ${formatSheetLabel(lang, 'البريد الإلكتروني', 'Email Address')}
+                    </th>
+                    <td class="py-3 px-4 bg-white text-center align-middle">
+                      <div class="font-mono-code font-bold text-lg text-slate-950 break-all" dir="ltr">
+                        ${data.emailAddress ? escapeHtml(data.emailAddress) : '<span class="text-slate-300 text-xs font-sans font-normal">example@domain.com</span>'}
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="bg-slate-100 py-3 px-4 text-xs text-slate-950 w-[38%] align-middle">
+                      ${formatSheetLabel(lang, 'الرقم السري للبريد', 'Email Password')}
+                    </th>
+                    <td class="py-3 px-4 bg-white text-center align-middle">
+                      <div class="font-mono-code font-bold text-lg text-slate-950 break-all" dir="ltr">
+                        ${data.emailPassword ? escapeHtml(data.emailPassword) : '<span class="text-slate-300 text-xs font-sans font-normal">••••••••</span>'}
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Additional Service Passwords -->
+            ${extraPasswordsHtml}
+
+            <!-- Prominent Serial Number Box -->
+            ${serialHtml}
+
+            <!-- Notes -->
+            ${notesHtml}
+          </div>
+
+          <!-- Security Footer -->
+          <footer class="mt-6 pt-3 border-t border-slate-300 text-center text-xs font-bold text-slate-800">
+            ${footerHtml}
+          </footer>
+        </article>
+      `;
+    }
+
+    function syncPrintRoot(data) {
+      const printRoot = document.getElementById('printRoot');
+      if (printRoot) {
+        printRoot.innerHTML = buildAccountCardHTML(data);
+      }
+    }
+
+    function renderPreview() {
+      const data = collectFormData();
+      const cardHtml = buildAccountCardHTML(data);
+
+      const previewHost = document.getElementById('preview-sheet-host');
+      if (previewHost) {
+        previewHost.innerHTML = `<div class="a4-sheet">${cardHtml}</div>`;
+      }
+
+      if (!state.customPrintRecord) {
+        syncPrintRoot(data);
+      }
+
+      scalePreviewToFit();
+    }
+
+    function scalePreviewToFit() {
+      const wrapper = document.getElementById('a4-preview-wrapper');
+      const sheet = document.querySelector('#preview-sheet-host .a4-sheet');
+      if (!wrapper || !sheet) return;
+
+      sheet.style.transform = 'none';
+      const availableWidth = wrapper.clientWidth - 8;
+      const sheetWidth = sheet.offsetWidth;
+
+      if (availableWidth > 0 && sheetWidth > 0) {
+        const scale = Math.min(1, availableWidth / sheetWidth);
+        sheet.style.transform = `scale(${scale})`;
+        const scaledHeight = sheet.offsetHeight * scale;
+        wrapper.style.height = `${Math.ceil(scaledHeight) + 24}px`;
+      }
+    }
+
+    /* =========================================================================
+       ACCOUNTS HISTORY PERSISTENCE (LOCALSTORAGE)
+       ========================================================================= */
+    function loadHistoryFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            state.history = parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load history:', e);
+        state.history = [];
+      }
+      updateHistoryBadge();
+    }
+
+    function persistHistoryToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+      } catch (e) {
+        console.warn('Could not save history:', e);
+      }
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      const badge = document.getElementById('history-count-badge');
+      if (badge) {
+        badge.textContent = String(state.history.length);
+      }
+    }
+
+    function saveCurrentFormToHistory(silentIfEmpty = false) {
+      const data = collectFormData();
+      const hasAnyMeaningfulData = Boolean(
+        data.emailAddress || data.customerName || data.customerPhone || data.serialNumber
+      );
+
+      if (!hasAnyMeaningfulData) {
+        if (!silentIfEmpty) {
+          showToast(I18N[state.uiLang].toastEmptyWarn, 'warn');
+        }
+        return null;
+      }
+
+      const nowIso = new Date().toISOString();
+      const datePart = data.createdDate || getTodayDateString();
+      const timePart = getCurrentTimeString();
+
+      if (state.editingRecordId) {
+        const idx = state.history.findIndex(r => r.id === state.editingRecordId);
+        if (idx !== -1) {
+          const existing = state.history[idx];
+          const updatedRecord = {
+            ...existing,
+            ...data,
+            updatedAt: nowIso,
+            displayDateTime: `${datePart} ${existing.timePart || timePart}`,
+          };
+          state.history[idx] = updatedRecord;
+          persistHistoryToStorage();
+          showToast(I18N[state.uiLang].toastUpdated, 'success');
+          return updatedRecord;
+        }
+      }
+
+      // Create new record
+      const newRecord = {
+        id: 'acc_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+        ...data,
+        timePart,
+        displayDateTime: `${datePart} ${timePart}`,
+        savedAt: nowIso,
+      };
+
+      state.history.unshift(newRecord);
+      state.editingRecordId = newRecord.id; // Prevent accidental duplicates on repeated clicks
+      persistHistoryToStorage();
+      updateEditModeUI();
+      showToast(I18N[state.uiLang].toastSaved, 'success');
+      return newRecord;
+    }
+
+    function handleSaveOnly() {
+      saveCurrentFormToHistory(false);
+    }
+
+    function handleSaveAndPrint() {
+      // Save/update automatically if there is data, then print strictly 1 page
+      saveCurrentFormToHistory(true);
+      state.customPrintRecord = null;
+      syncPrintRoot(collectFormData());
+      window.print();
+    }
+
+    function resetAccountForm() {
+      state.editingRecordId = null;
+      document.getElementById('customerName').value = '';
+      document.getElementById('customerPhone').value = '';
+      document.getElementById('showCustomerOnPrint').checked = true;
+      document.getElementById('emailAddress').value = '';
+      document.getElementById('emailPassword').value = '';
+      document.getElementById('customProviderInput').value = '';
+      document.getElementById('customServiceInput').value = '';
+      document.getElementById('serialLabel').value = '';
+      document.getElementById('serialNumber').value = '';
+      document.getElementById('extraNotes').value = '';
+      setTodayDate();
+
+      state.extraPasswords = [];
+      updateEditModeUI();
+      renderExtraPasswordInputs();
+      renderPreview();
+
+      document.getElementById('customerName').focus();
+      showToast(I18N[state.uiLang].toastCleared, 'success');
+    }
+
+    /* =========================================================================
+       HISTORY TAB: SEARCH, FILTER, RENDER & RECORD ACTIONS
+       ========================================================================= */
+    function populateHistoryFilterDropdowns() {
+      const t = I18N[state.uiLang];
+      const isAr = state.uiLang === 'ar';
+
+      const provSelect = document.getElementById('history-filter-provider');
+      const prevProv = provSelect.value || 'all';
+      provSelect.innerHTML = `<option value="all">${escapeHtml(t.filterAllProviders)}</option>` +
+        EMAIL_PROVIDERS.map(p => `<option value="${p.id}">${escapeHtml(isAr ? p.nameAr : p.nameEn)}</option>`).join('');
+      provSelect.value = prevProv;
+
+      const svcSelect = document.getElementById('history-filter-service');
+      const prevSvc = svcSelect.value || 'all';
+      svcSelect.innerHTML = `<option value="all">${escapeHtml(t.filterAllServices)}</option>` +
+        LINKED_SERVICES.map(s => `<option value="${s.id}">${escapeHtml(isAr ? s.nameAr : s.nameEn)}</option>`).join('');
+      svcSelect.value = prevSvc;
+    }
+
+    function getFilteredHistory() {
+      const query = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+      const provFilter = document.getElementById('history-filter-provider')?.value || 'all';
+      const svcFilter = document.getElementById('history-filter-service')?.value || 'all';
+
+      // Sort newest first by savedAt
+      const sorted = [...state.history].sort((a, b) => {
+        return (b.savedAt || '').localeCompare(a.savedAt || '');
+      });
+
+      return sorted.filter(rec => {
+        if (provFilter !== 'all' && rec.providerId !== provFilter) return false;
+        if (svcFilter !== 'all' && !(rec.serviceIds || []).includes(svcFilter)) return false;
+
+        if (query) {
+          const haystack = [
+            rec.customerName,
+            rec.customerPhone,
+            rec.emailAddress,
+            rec.serialNumber,
+            rec.serialLabel,
+            rec.extraNotes,
+            rec.customProvider,
+            rec.customService,
+            rec.createdDate,
+            ...(rec.extraPasswords || []).map(ep => `${ep.service} ${ep.username}`),
+          ].join(' ').toLowerCase();
+
+          if (!haystack.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function toggleSecretReveal(secretKey) {
+      if (state.revealedSecrets.has(secretKey)) {
+        state.revealedSecrets.delete(secretKey);
+      } else {
+        state.revealedSecrets.add(secretKey);
+      }
+      renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-list-container');
+      const t = I18N[state.uiLang];
+      const isAr = state.uiLang === 'ar';
+      const todayStr = getTodayDateString();
+
+      const totalCount = state.history.length;
+      const todayCount = state.history.filter(r => r.createdDate === todayStr).length;
+      const filtered = getFilteredHistory();
+
+      document.getElementById('stat-total-count').textContent = String(totalCount);
+      document.getElementById('stat-today-count').textContent = String(todayCount);
+      document.getElementById('stat-filtered-count').textContent = String(filtered.length);
+      document.getElementById('btn-clear-all-history').disabled = totalCount === 0;
+      document.getElementById('btn-clear-all-history').classList.toggle('opacity-50', totalCount === 0);
+
+      if (totalCount === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-800">${escapeHtml(t.emptyHistoryTitle)}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">${escapeHtml(t.emptyHistoryDesc)}</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-1.5">
+            <h3 class="text-base font-extrabold text-slate-800">${escapeHtml(t.noResultsTitle)}</h3>
+            <p class="text-xs sm:text-sm text-slate-500">${escapeHtml(t.noResultsDesc)}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(rec => {
+        const prov = EMAIL_PROVIDERS.find(p => p.id === rec.providerId) || EMAIL_PROVIDERS[0];
+        const provName = prov.id === 'other'
+          ? (rec.customProvider || (isAr ? 'أخرى' : 'Other'))
+          : (isAr ? prov.nameAr : prov.nameEn);
+
+        const servicesBadges = LINKED_SERVICES
+          .filter(s => (rec.serviceIds || []).includes(s.id))
+          .map(s => {
+            const lbl = s.id === 'other' ? (rec.customService || (isAr ? 'أخرى' : 'Other')) : (isAr ? s.nameAr : s.nameEn);
+            return `<span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-300 text-slate-800 text-[11px] font-bold">${escapeHtml(lbl)}</span>`;
+          }).join('');
+
+        const mainSecretKey = `${rec.id}_main`;
+        const isMainRevealed = state.revealedSecrets.has(mainSecretKey);
+        const waUrl = formatWhatsAppUrl(rec.customerPhone);
+
+        const filledExtras = (rec.extraPasswords || []).filter(ep => ep.service || ep.username || ep.password);
+        const extrasHtml = filledExtras.length > 0 ? `
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2.5 space-y-1.5">
+            <div class="text-[11px] font-extrabold text-amber-900">${escapeHtml(t.lblCardExtraPass)}</div>
+            ${filledExtras.map((ep, i) => {
+              const exKey = `${rec.id}_ex_${i}`;
+              const exRev = state.revealedSecrets.has(exKey);
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-amber-200/80 text-xs">
+                  <div class="font-bold text-slate-800">
+                    ${escapeHtml(ep.service || 'Service')}
+                    ${ep.username ? `<span class="font-mono-code text-slate-500 font-normal ms-1" dir="ltr">(${escapeHtml(ep.username)})</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono-code font-bold text-slate-900" dir="ltr">${ep.password ? (exRev ? escapeHtml(ep.password) : '••••••••') : '—'}</span>
+                    ${ep.password ? `
+                      <button type="button" onclick="toggleSecretReveal('${exKey}')" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-700">${escapeHtml(exRev ? t.btnHide : t.btnReveal)}</button>
+                      <button type="button" onclick="copyRecordField('${rec.id}', 'extra', ${i})" class="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-[10px] font-bold text-indigo-700">${escapeHtml(t.btnCopyShort)}</button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden">
+            <!-- Card Top Bar -->
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(rec.customerName || t.unnamedCustomer)}</span>
+
+                ${rec.customerPhone ? `
+                  <div class="inline-flex items-center gap-1 bg-white border border-slate-300 rounded-lg px-2 py-0.5">
+                    <span class="text-xs font-mono-code font-bold text-slate-800" dir="ltr">${escapeHtml(rec.customerPhone)}</span>
+                    <button type="button" onclick="copyRecordField('${rec.id}', 'phone')" class="text-[10px] font-bold text-indigo-600 hover:underline px-1">${escapeHtml(t.btnCopyShort)}</button>
+                    ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">${escapeHtml(t.btnWhatsApp)}</a>` : ''}
+                  </div>
+                ` : ''}
+
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs rounded-md font-extrabold border"
+                  style="background-color: ${prov.badgeBg}; border-color: ${prov.badgeBorder}; color: ${prov.badgeText};">
+                  <span class="w-2 h-2 rounded-full" style="background-color: ${prov.dot};"></span>
+                  <span>${escapeHtml(provName)}</span>
+                </span>
+              </div>
+
+              <span class="text-xs font-mono-code font-bold text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-200" dir="ltr">
+                🕒 ${escapeHtml(rec.displayDateTime || rec.createdDate || '')}
+              </span>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 space-y-3">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Email Box -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-slate-500">${escapeHtml(t.lblCardEmail)}</div>
+                    <div class="text-sm font-mono-code font-bold text-slate-900 truncate" dir="ltr">${escapeHtml(rec.emailAddress || '—')}</div>
+                  </div>
+                  ${rec.emailAddress ? `<button type="button" onclick="copyRecordField('${rec.id}', 'email')" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-slate-700 shrink-0">${escapeHtml(t.btnCopyShort)}</button>` : ''}
+                </div>
+
+                <!-- Password Box -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold text-slate-500">${escapeHtml(t.lblCardPass)}</div>
+                    <div class="text-sm font-mono-code font-bold text-slate-900 truncate" dir="ltr">${rec.emailPassword ? (isMainRevealed ? escapeHtml(rec.emailPassword) : '••••••••••') : '—'}</div>
+                  </div>
+                  ${rec.emailPassword ? `
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="toggleSecretReveal('${mainSecretKey}')" class="px-2 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-slate-700">${escapeHtml(isMainRevealed ? t.btnHide : t.btnReveal)}</button>
+                      <button type="button" onclick="copyRecordField('${rec.id}', 'password')" class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-[11px] font-bold text-indigo-700">${escapeHtml(t.btnCopyShort)}</button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Linked Services & Serial Strip -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${servicesBadges}
+                </div>
+
+                ${(rec.serialNumber || rec.serialLabel) ? `
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-300">
+                    <span class="text-[11px] font-extrabold text-emerald-900">${escapeHtml(rec.serialLabel || t.lblCardSerial)}:</span>
+                    <span class="text-xs font-mono-code font-extrabold text-emerald-950" dir="ltr">${escapeHtml(rec.serialNumber || '—')}</span>
+                    ${rec.serialNumber ? `<button type="button" onclick="copyRecordField('${rec.id}', 'serial')" class="text-[10px] font-bold text-emerald-700 hover:underline">${escapeHtml(t.btnCopyShort)}</button>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Extra Service Passwords -->
+              ${extrasHtml}
+
+              <!-- Notes -->
+              ${rec.extraNotes ? `
+                <div class="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 whitespace-pre-line">
+                  <span class="font-bold text-slate-500">${escapeHtml(t.lblCardNotes)}:</span> ${escapeHtml(rec.extraNotes)}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Card Action Footer -->
+            <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="printHistoryRecord('${rec.id}')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                  </svg>
+                  <span>${escapeHtml(t.btnCardPrint)}</span>
+                </button>
+
+                <button type="button" onclick="loadRecordForEdit('${rec.id}')" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  <span>${escapeHtml(t.btnCardEdit)}</span>
+                </button>
+
+                <button type="button" onclick="copyRecordSummary('${rec.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>${escapeHtml(t.btnCardCopy)}</span>
+                </button>
+              </div>
+
+              <button type="button" onclick="requestDeleteRecord('${rec.id}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+                ${escapeHtml(t.btnCardDelete)}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function copyRecordField(recId, field, extraIndex = 0) {
+      const rec = state.history.find(r => r.id === recId);
+      if (!rec) return;
+      if (field === 'email' && rec.emailAddress) copyTextToClipboard(rec.emailAddress);
+      else if (field === 'password' && rec.emailPassword) copyTextToClipboard(rec.emailPassword);
+      else if (field === 'phone' && rec.customerPhone) copyTextToClipboard(rec.customerPhone);
+      else if (field === 'serial' && rec.serialNumber) copyTextToClipboard(rec.serialNumber);
+      else if (field === 'extra' && rec.extraPasswords && rec.extraPasswords[extraIndex]) {
+        copyTextToClipboard(rec.extraPasswords[extraIndex].password || '');
+      }
+    }
+
+    function copyRecordSummary(recId) {
+      const rec = state.history.find(r => r.id === recId);
+      if (!rec) return;
+
+      const prov = EMAIL_PROVIDERS.find(p => p.id === rec.providerId) || EMAIL_PROVIDERS[0];
+      const provName = prov.id === 'other' ? (rec.customProvider || 'Other') : prov.nameEn;
+      const servicesText = LINKED_SERVICES
+        .filter(s => (rec.serviceIds || []).includes(s.id))
+        .map(s => s.id === 'other' ? (rec.customService || 'Other') : s.nameEn)
+        .join(', ');
+
+      const lines = [];
+      if (rec.shopName) lines.push(`🏪 ${rec.shopName}`);
+      lines.push('📋 Account Details | بيانات الحساب');
+      lines.push('────────────────────');
+      if (rec.customerName) lines.push(`👤 Customer / العميل: ${rec.customerName}`);
+      if (rec.customerPhone) lines.push(`📱 Phone / الهاتف: ${rec.customerPhone}`);
+      lines.push(`📧 Provider / المزود: ${provName}`);
+      if (servicesText) lines.push(`🎮 Services / الخدمات: ${servicesText}`);
+      if (rec.emailAddress) lines.push(`✉️ Email / البريد: ${rec.emailAddress}`);
+      if (rec.emailPassword) lines.push(`🔑 Password / الرقم السري: ${rec.emailPassword}`);
+
+      const extras = (rec.extraPasswords || []).filter(ep => ep.service || ep.username || ep.password);
+      if (extras.length > 0) {
+        lines.push('🔐 Additional Passwords / أرقام سرية إضافية:');
+        extras.forEach(ep => {
+          const idPart = ep.username ? ` (ID: ${ep.username})` : '';
+          lines.push(`   • ${ep.service || 'Service'}${idPart}: ${ep.password}`);
+        });
+      }
+
+      if (rec.serialNumber || rec.serialLabel) {
+        lines.push(`🔢 Serial (${rec.serialLabel || 'Device'}): ${rec.serialNumber || '-'}`);
+      }
+      if (rec.extraNotes) lines.push(`📝 Notes / ملاحظات: ${rec.extraNotes}`);
+      if (rec.displayDateTime) lines.push(`📅 Date / التاريخ: ${rec.displayDateTime}`);
+
+      copyTextToClipboard(lines.join('\n'));
+    }
+
+    function printHistoryRecord(recId) {
+      const rec = state.history.find(r => r.id === recId);
+      if (!rec) return;
+
+      // Use current shop settings if record didn't have them, and current print language
+      const currentShop = {
+        shopName: rec.shopName || document.getElementById('shopName').value.trim(),
+        shopPhone: rec.shopPhone || document.getElementById('shopPhone').value.trim(),
+        shopTagline: rec.shopTagline || document.getElementById('shopTagline').value.trim(),
+        showDate: document.getElementById('showDateToggle').checked,
+        printLang: document.getElementById('printLang').value,
+      };
+
+      const printableData = { ...rec, ...currentShop };
+      state.customPrintRecord = printableData;
+      syncPrintRoot(printableData);
+      window.print();
+    }
+
+    function loadRecordForEdit(recId) {
+      const rec = state.history.find(r => r.id === recId);
+      if (!rec) return;
+
+      state.editingRecordId = rec.id;
+      document.getElementById('customerName').value = rec.customerName || '';
+      document.getElementById('customerPhone').value = rec.customerPhone || '';
+      document.getElementById('showCustomerOnPrint').checked = rec.showCustomerOnPrint !== false;
+
+      state.selectedProvider = rec.providerId || 'outlook';
+      document.getElementById('customProviderInput').value = rec.customProvider || '';
+
+      state.selectedServices = new Set(rec.serviceIds || []);
+      document.getElementById('customServiceInput').value = rec.customService || '';
+
+      document.getElementById('emailAddress').value = rec.emailAddress || '';
+      document.getElementById('emailPassword').value = rec.emailPassword || '';
+
+      state.extraPasswords = (rec.extraPasswords || []).map((ep, idx) => ({
+        id: 'ep_' + Date.now() + '_' + idx,
+        service: ep.service || '',
+        username: ep.username || '',
+        password: ep.password || '',
+        showPassword: true,
+      }));
+
+      document.getElementById('serialLabel').value = rec.serialLabel || '';
+      document.getElementById('serialNumber').value = rec.serialNumber || '';
+      document.getElementById('createdDate').value = rec.createdDate || getTodayDateString();
+      document.getElementById('extraNotes').value = rec.extraNotes || '';
+
+      if (rec.printLang) {
+        document.getElementById('printLang').value = rec.printLang;
+      }
+
+      updateEditModeUI();
+      renderProviderButtons();
+      renderServiceChips();
+      renderExtraPasswordInputs();
+      renderPreview();
+      switchTab('create');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(I18N[state.uiLang].toastLoadedEdit, 'success');
+    }
+
+    function requestDeleteRecord(recId) {
+      const t = I18N[state.uiLang];
+      openConfirmModal(t.deleteSingleTitle, t.deleteSingleMsg, () => {
+        state.history = state.history.filter(r => r.id !== recId);
+        if (state.editingRecordId === recId) {
+          state.editingRecordId = null;
+          updateEditModeUI();
+        }
+        persistHistoryToStorage();
+        renderHistoryList();
+        showToast(t.toastDeleted, 'success');
+      });
+    }
+
+    function requestClearAllHistory() {
+      if (state.history.length === 0) return;
+      const t = I18N[state.uiLang];
+      openConfirmModal(t.deleteAllTitle, t.deleteAllMsg, () => {
+        state.history = [];
+        state.editingRecordId = null;
+        persistHistoryToStorage();
+        updateEditModeUI();
+        renderHistoryList();
+        showToast(t.toastAllDeleted, 'success');
+      });
+    }
+
+    /* =========================================================================
+       BACKUP & RESTORE (JSON EXPORT/IMPORT + EXCEL CSV WITH UTF-8 BOM)
+       ========================================================================= */
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportHistoryJSON() {
+      if (state.history.length === 0) {
+        showToast(I18N[state.uiLang].toastNoDataExport, 'warn');
+        return;
+      }
+      const payload = {
+        app: 'AccountPrinterHistory',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        records: state.history,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      triggerFileDownload(blob, `accounts_backup_${getTodayDateString()}.json`);
+      showToast(I18N[state.uiLang].toastExportJson, 'success');
+    }
+
+    function csvEscape(val) {
+      const str = String(val ?? '').replace(/\r?\n/g, ' ');
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    function exportHistoryCSV() {
+      if (state.history.length === 0) {
+        showToast(I18N[state.uiLang].toastNoDataExport, 'warn');
+        return;
+      }
+
+      const headers = [
+        'Date & Time',
+        'Customer Name',
+        'Customer Phone',
+        'Email Provider',
+        'Linked Services',
+        'Email Address',
+        'Email Password',
+        'Additional Passwords',
+        'Device Type',
+        'Serial Number',
+        'Notes',
+      ];
+
+      const rows = state.history.map(rec => {
+        const prov = EMAIL_PROVIDERS.find(p => p.id === rec.providerId);
+        const provName = rec.providerId === 'other' ? (rec.customProvider || 'Other') : (prov ? prov.nameEn : rec.providerId);
+        const services = LINKED_SERVICES
+          .filter(s => (rec.serviceIds || []).includes(s.id))
+          .map(s => s.id === 'other' ? (rec.customService || 'Other') : s.nameEn)
+          .join(' | ');
+        const extras = (rec.extraPasswords || [])
+          .filter(ep => ep.service || ep.username || ep.password)
+          .map(ep => `${ep.service}${ep.username ? ' (' + ep.username + ')' : ''}: ${ep.password}`)
+          .join(' | ');
+
+        return [
+          rec.displayDateTime || rec.createdDate || '',
+          rec.customerName || '',
+          rec.customerPhone || '',
+          provName || '',
+          services,
+          rec.emailAddress || '',
+          rec.emailPassword || '',
+          extras,
+          rec.serialLabel || '',
+          rec.serialNumber || '',
+          rec.extraNotes || '',
+        ].map(csvEscape).join(',');
+      });
+
+      // UTF-8 BOM (\uFEFF) ensures Arabic renders properly in Microsoft Excel
+      const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+      triggerFileDownload(blob, `accounts_history_${getTodayDateString()}.csv`);
+      showToast(I18N[state.uiLang].toastExportCsv, 'success');
+    }
+
+    function importHistoryJSON(event) {
+      const file = event.target.files?.[0];
+      event.target.value = ''; // Allow re-importing same filename
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const incoming = Array.isArray(parsed) ? parsed : Array.isArray(parsed.records) ? parsed.records : null;
+          if (!incoming) throw new Error('Invalid JSON structure');
+
+          const existingIds = new Set(state.history.map(r => r.id));
+          let addedCount = 0;
+
+          incoming.forEach((item, idx) => {
+            if (!item || typeof item !== 'object') return;
+            const recId = item.id && !existingIds.has(item.id)
+              ? item.id
+              : `acc_imp_${Date.now()}_${idx}`;
+            existingIds.add(recId);
+            state.history.push({ ...item, id: recId });
+            addedCount++;
+          });
+
+          if (addedCount > 0) {
+            persistHistoryToStorage();
+            renderHistoryList();
+            showToast(`${I18N[state.uiLang].toastImportSuccess} (${addedCount})`, 'success');
+          } else {
+            showToast(I18N[state.uiLang].toastImportError, 'error');
+          }
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast(I18N[state.uiLang].toastImportError, 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
